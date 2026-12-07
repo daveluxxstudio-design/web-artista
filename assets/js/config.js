@@ -32,13 +32,13 @@ window.SITE = {
    * listen: enlaces "Escuchar en …" que aparecen mientras se ve el videoclip.
    */
   tracks: {
-    I:   { youtube: 'PztCrDT-lzA', releaseAt: '', listen: { Spotify: '', Qobuz: '' } },
+    I:   { youtube: 'FT1fv6r9qnA', releaseAt: '', listen: { Spotify: '', Qobuz: '' } },
     II:  { youtube: '',            releaseAt: '', listen: { Spotify: '', Qobuz: '' } },
     III: { youtube: '',            releaseAt: '', listen: { Spotify: '', Qobuz: '' } }
   },
 
   /* Visuals: trabajos audiovisuales (YouTube). El primero de la lista sale primero. */
   visuals: [
-    { youtube: 'PztCrDT-lzA', title: 'Find Yourself — Part. I', year: '2026', kind: { es: 'Videoclip', fr: 'Clip' } }
+    { youtube: 'FT1fv6r9qnA', title: 'Find Yourself — Part. I', year: '2026', kind: { es: 'Videoclip', fr: 'Clip' } }
   ]
 };

@@ -14,7 +14,7 @@ assets/js/i18n.js     Textos en español y francés
 assets/js/liquid.js   Efecto WebGL (licuar → explotar → revelar)
 assets/js/snapshot.js Captura de la página para el efecto
 assets/css/site.css   Estilos
-CNAME                 Dominio: daveluxx.com
+CNAME                 (se añade al publicar en daveluxx.com; contendrá "daveluxx.com")
 ```
 
 ## Cambios habituales (solo `assets/js/config.js`)

@@ -6,7 +6,7 @@
  */
 window.SITE = {
   /* Google Analytics 4: ID de medición, empieza por "G-". Vacío = sin Analytics ni aviso de cookies. */
-  gaId: '',
+  gaId: 'G-4LB7SFST62',
 
   /* Email público de contacto */
   email: 'info@daveluxx.com',

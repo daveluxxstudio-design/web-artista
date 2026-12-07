@@ -43,29 +43,29 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 - `index.html` portada + animación de entrada + efecto + reproductor YouTube (IFrame API, youtube-nocookie, se precarga tras la entrada; si el navegador bloquea el sonido sale "Activar sonido").
 - `visuals/`, `contact/`, `404.html`, favicon (luna), imagen OG, `.nojekyll`.
-- Efecto (`assets/js/liquid.js`), duración **5 s**:
-  - Licuado 0–1,5 s (onda desde el clic, goteo por columnas, flujo de ruido "domain-warped").
-  - Explosión 1,3–2,6 s (onda expansiva + ~6500 gotas de colores reales de la página; 2200 en móvil).
-  - Disolución **lenta y lineal** 1,35–4,9 s (agujeros orgánicos con borde de tinta, desde el clic) → aparece el vídeo detrás. El cliente pidió hacerla más lenta y ya está hecho.
-  - El vídeo arranca en el momento de la explosión (`onExplode`); en táctil arranca en el propio toque.
+- Efecto (`assets/js/liquid.js`), duración **9 s** (tiempos en la constante `T` al principio del archivo):
+  - Licuado 0–2,5 s (onda desde el clic, goteo por columnas, flujo de ruido "domain-warped"; se intensifica poco a poco).
+  - Fundido a negro 2,5–3 s.
+  - Plasma 3–6 s: bola de plasma desde el **centro de la pantalla** que crece 3 s (destello blanco → filamentos magenta, interior de humo violeta). **Sin rayos** (el cliente los quitó: "solo plasma").
+  - Disipación 6–9 s: el negro se abre en agujeros orgánicos y el plasma se deshace en jirones; aparece el vídeo detrás.
+  - El vídeo arranca desde el principio al empezar la disipación (`onReveal`, 5,8 s). En táctil se arranca también en el propio toque (para que el móvil permita el sonido) y se reinicia en `onReveal`.
+  - Ya no hay explosión de la página ni gotas (se quitaron con este cambio de secuencia).
 - `assets/js/snapshot.js`: dibuja en canvas los elementos con `data-snap` (box/img/svg/text) para que el efecto deforme una copia exacta de la página. Cualquier elemento nuevo visible en la portada debe llevar `data-snap`.
 - Todo lo editable está en `assets/js/config.js`; textos en `assets/js/i18n.js`.
 
 ## 4. Siguiente paso inmediato
 
-**Hecho (7/12/2026): efecto de "explosión de plasma" con código (opción B)**, a partir de las capturas de Dave del vídeo de referencia (https://vimeo.com/94216941, desde el s. 13). Se recrea el estilo, no el vídeo.
-- `FRAG_PLASMA` en `assets/js/liquid.js`, se pinta a media resolución en un framebuffer y se suma encima (brillo aditivo) desde la explosión (1,3 s) hasta ~4,9 s.
-- Secuencia: destello blanco en el clic → bola con borde irregular y filamentos magenta → el interior se vacía: humo violeta-azul granulado, núcleo oscuro con rayos cian cortos → se expande más allá de la pantalla, deja jirones rosas y se disipa sobre el vídeo.
-- El centro se desplaza del botón PART. I hacia el centro de la pantalla. En vertical (móvil) la bola empieza más pequeña. Las gotas salen "ardiendo" en magenta y luego recuperan su color.
-- Ajustes rápidos dentro del shader: tamaño/velocidad (`R`), largo de los rayos (`rlen`), cantidad de filamentos (`pink`), humo (`violet`), colores en el bloque `vec3 e = ...`.
+Efecto de plasma hecho con código (opción B), a partir de las capturas del vídeo de referencia (https://vimeo.com/94216941). Se recrea el estilo, no el vídeo.
+- 7/12/2026, v1: plasma sobre la explosión desde el botón PART. I, con rayos cian.
+- 7/12/2026, v2 (petición del cliente): licuado 2,5 s → fundido a negro 0,5 s → plasma desde el centro creciendo 3 s, sin rayos → disipación 1 s más lenta (3 s) con el vídeo apareciendo.
+- Shader `FRAG_PLASMA`: tamaño/velocidad (`R`), filamentos (`pink`), humo (`violet`), colores en `vec3 e = ...`, disipación (`env`).
 
-**Siguiente:** que Dave lo vea en la vista previa y diga qué ajustar (intensidad, colores, duración, más o menos rayos…).
-Opción A (descartada por ahora): clip de After Effects/Artlist sobre negro superpuesto con `mix-blend-mode: screen`.
+**Siguiente:** que Dave revise la v2 en la vista previa y diga qué ajustar.
 
 ## 5. Pendiente del cliente
 
 - [x] Capturas del vídeo de plasma de referencia.
-- [ ] Dar su opinión sobre el efecto de plasma en la vista previa.
+- [ ] Dar su opinión sobre la v2 del efecto (licuado → negro → plasma → vídeo).
 - [ ] Enlaces de Part I en Spotify y Qobuz (`tracks.I.listen`).
 - [ ] Perfiles: Spotify, Instagram, Facebook, TikTok, YouTube, Qobuz (`socials`).
 - [ ] Clave de **web3forms.com** para el formulario (`web3formsKey`), registrada con info@daveluxx.com. Sin clave, el formulario abre el programa de correo (mailto).

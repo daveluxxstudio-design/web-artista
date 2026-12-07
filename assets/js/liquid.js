@@ -1,0 +1,340 @@
+/*
+ * Efecto "licuar → explotar → revelar" en WebGL.
+ *
+ *  1. Licuado:   la imagen de la página se deforma como tinta en agua, ondula
+ *                desde el punto de clic y gotea hacia abajo.
+ *  2. Explosión: el líquido revienta hacia fuera; miles de gotas de tinta
+ *                (con los colores reales de la página) salen disparadas.
+ *  3. Revelado:  se abren agujeros orgánicos con borde de tinta por los que
+ *                aparece lo que hay detrás (el videoclip).
+ *
+ * window.LiquidFX.run({ canvas, source, origin:{x,y}, duration, onExplode, onDone })
+ */
+(function () {
+  const VERT_QUAD = `
+attribute vec2 aPos;
+varying vec2 vUv;
+void main(){ vUv = aPos*0.5+0.5; gl_Position = vec4(aPos,0.0,1.0); }`;
+
+  const FRAG_QUAD = `
+precision highp float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+uniform vec2 uRes;
+uniform vec2 uOrigin;
+uniform float uP;
+uniform float uTime;
+uniform vec3 uBg;
+
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x), u.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.5;
+  for(int i=0;i<OCTAVES;i++){ v += a*noise(p); p = p*2.03+vec2(1.7,9.2); a *= 0.5; }
+  return v;
+}
+vec3 sampleTex(vec2 s){
+  // fuera de la pantalla → color de fondo (sin bordes estirados)
+  vec2 inb = step(vec2(0.0), s) * step(s, vec2(1.0));
+  return mix(uBg, texture2D(uTex, clamp(s,0.0,1.0)).rgb, inb.x*inb.y);
+}
+
+void main(){
+  float aspect = uRes.x/uRes.y;
+  vec2 uv = vUv;
+  float L = smoothstep(0.0, 0.46, uP);          // licuado
+  float E = smoothstep(0.40, 0.80, uP);         // explosión
+  float R = smoothstep(0.47, 0.985, uP);        // revelado
+
+  vec2 d = uv - uOrigin; d.x *= aspect;
+  float r = length(d);
+  vec2 dir = d / max(r, 1e-4);
+  vec2 dirUv = vec2(dir.x/aspect, dir.y);
+
+  // Flujo de tinta: ruido con "domain warping"
+  vec2 q = vec2(fbm(uv*2.4 + vec2(0.0, uTime*0.18)), fbm(uv*2.4 + vec2(5.2,1.3) - uTime*0.15));
+  vec2 w = vec2(fbm(uv*3.1 + q*2.2 + vec2(1.7,9.2) + uTime*0.22),
+                fbm(uv*3.1 + q*2.2 + vec2(8.3,2.8) - uTime*0.2)) - 0.5;
+
+  // La influencia se propaga desde el clic como una onda
+  float reach = smoothstep(r - 0.25, r + 0.15, L*2.6);
+  float Lr = L * reach;
+
+  // Goteo: columnas que se derriten hacia abajo a distinta velocidad
+  float colN = fbm(vec2(uv.x*7.0, 3.1)) ;
+  float colN2 = noise(vec2(uv.x*38.0, 1.7));
+  float drip = pow(Lr, 2.0) * (0.03 + 0.30*pow(colN,2.2) + 0.06*colN2);
+
+  // Ondas concéntricas
+  float ripple = sin(r*34.0 - uTime*10.0) * exp(-r*2.2) * Lr * (1.0 - E) * 0.014;
+
+  vec2 s = uv;
+  s += w * (0.13*Lr + 0.30*E);
+  s.y += drip;
+  s += dirUv * ripple;
+
+  // Explosión: el contenido sale despedido hacia fuera (se muestrea más cerca del origen)
+  // onda expansiva: empuje brusco + fragmentos que viajan a distinta velocidad
+  float shock = 1.0 - pow(1.0 - E, 3.0);
+  float frag = fbm(uv*vec2(aspect,1.0)*2.6 + 7.0);
+  float burst = shock*(0.35 + 1.6*frag*frag);
+  s = uOrigin + (s - uOrigin) / (1.0 + burst*1.9);
+  s += dirUv * shock * (frag - 0.45) * -0.08;
+  // remolino
+  float ang = E * 0.55 * (fbm(uv*2.0+3.0)-0.5) * 2.0;
+  vec2 so = s - uOrigin; so.x *= aspect;
+  so = mat2(cos(ang),-sin(ang),sin(ang),cos(ang)) * so; so.x /= aspect;
+  s = uOrigin + so;
+
+  // Separación cromática (los colores "sangran" como tinta)
+  float ca = 0.0015*Lr + 0.007*E;
+  vec2 off = (w*3.0 + dirUv*0.6) * ca / (1.0 + burst*1.9);
+  vec3 col;
+  col.r = sampleTex(s + off).r;
+  col.g = sampleTex(s).g;
+  col.b = sampleTex(s - off).b;
+
+  // Brillo húmedo y vetas de tinta
+  float streak = fbm(s*vec2(3.0,14.0) + uTime*0.35);
+  col *= 1.0 + (streak - 0.5) * 0.45 * Lr;
+  float sheen = pow(max(0.0, w.x + w.y + 0.25), 3.0);
+  col += sheen * 0.35 * Lr * (1.0 - R);
+
+  // Máscara de revelado: agujeros orgánicos que nacen en el clic
+  float n = fbm(vec2(uv.x*aspect, uv.y)*3.2 + w*1.6 + uTime*0.12);
+  float front = R*2.1 - r*0.55;
+  float edge = n - front;
+  float a = smoothstep(0.0, 0.03, edge);
+  // borde de tinta oscuro + filo de luz
+  float rim = smoothstep(0.10, 0.0, abs(edge)) * (1.0 - R*0.6);
+  col = mix(col, col*0.25 + uBg*0.2, rim*0.7*step(0.001,R));
+  col += smoothstep(0.015, 0.0, abs(edge-0.02)) * 0.25 * step(0.001,R);
+  // atenuación final
+  a *= 1.0 - smoothstep(0.93, 1.0, uP);
+
+  gl_FragColor = vec4(col*a, a);
+}`;
+
+  const VERT_DROP = `
+attribute vec2 aStart;
+attribute vec2 aVel;
+attribute vec4 aMisc;   // x: tamaño, y: retraso, z: vida, w: semilla
+attribute vec3 aColor;
+uniform float uT;
+uniform float uDpr;
+uniform float uAspect;
+varying vec3 vColor;
+varying float vAlpha;
+varying float vSeed;
+void main(){
+  float t = max(uT - aMisc.y, 0.0);
+  float k = 2.4;                                   // rozamiento
+  vec2 p = aStart + aVel * (1.0 - exp(-k*t)) / k;
+  p.y -= 0.22 * t * t;                             // gravedad
+  gl_Position = vec4(p*2.0-1.0, 0.0, 1.0);
+  float life = aMisc.z;
+  float grow = smoothstep(0.0, 0.12, t);
+  float shrink = 1.0 - smoothstep(life*0.45, life, t);
+  gl_PointSize = aMisc.x * uDpr * grow * mix(0.35, 1.0, shrink);
+  vAlpha = step(0.0001, uT - aMisc.y) * shrink;
+  vColor = aColor;
+  vSeed = aMisc.w;
+}`;
+
+  const FRAG_DROP = `
+precision mediump float;
+varying vec3 vColor;
+varying float vAlpha;
+varying float vSeed;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  // gotas ligeramente irregulares
+  float ang = atan(c.y, c.x);
+  float rad = 0.44 + 0.025*sin(ang*2.0 + vSeed*6.28) + 0.015*sin(ang*5.0 + vSeed*12.0);
+  float d = length(c);
+  float a = smoothstep(rad, rad - 0.06, d) * vAlpha;
+  vec3 col = vColor * (1.0 + 0.35*smoothstep(0.3, 0.0, length(c - vec2(-0.12, -0.12))));
+  gl_FragColor = vec4(col*a, a);
+}`;
+
+  function compile(gl, type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  function program(gl, vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl, gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compile(gl, gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  function supported() {
+    try {
+      const c = document.createElement('canvas');
+      return !!(c.getContext('webgl') || c.getContext('experimental-webgl'));
+    } catch (e) { return false; }
+  }
+
+  /* Gotas: se reparten sobre la página, con más densidad donde hay contenido */
+  function buildDrops(source, origin, count, aspect) {
+    const sw = 160, sh = Math.max(1, Math.round(160 / aspect));
+    const tmp = document.createElement('canvas');
+    tmp.width = sw; tmp.height = sh;
+    const tctx = tmp.getContext('2d', { willReadFrequently: true });
+    tctx.drawImage(source, 0, 0, sw, sh);
+    const px = tctx.getImageData(0, 0, sw, sh).data;
+    const bg = [px[0], px[1], px[2]];
+    const data = { start: new Float32Array(count * 2), vel: new Float32Array(count * 2), misc: new Float32Array(count * 4), color: new Float32Array(count * 3) };
+    let i = 0, guard = 0;
+    while (i < count && guard++ < count * 40) {
+      const u = Math.random(), v = Math.random();
+      const x = Math.min(sw - 1, Math.floor(u * sw)), y = Math.min(sh - 1, Math.floor(v * sh));
+      const o = (y * sw + x) * 4;
+      const diff = Math.abs(px[o] - bg[0]) + Math.abs(px[o + 1] - bg[1]) + Math.abs(px[o + 2] - bg[2]);
+      if (diff < 18 && Math.random() > 0.12) continue;            // poco fondo vacío
+      const gu = u, gv = 1 - v;                                   // uv con y hacia arriba
+      let dx = (gu - origin.x) * aspect, dy = gv - origin.y;
+      const dist = Math.hypot(dx, dy) || 1e-3;
+      dx /= dist; dy /= dist;
+      const spread = (Math.random() - 0.5) * 0.9;
+      const cs = Math.cos(spread), sn = Math.sin(spread);
+      const ndx = dx * cs - dy * sn, ndy = dx * sn + dy * cs;
+      const speed = (0.7 + Math.random() * 2.1) * (0.6 + 0.7 / (0.35 + dist));
+      data.start[i * 2] = gu; data.start[i * 2 + 1] = gv;
+      data.vel[i * 2] = ndx * speed / aspect; data.vel[i * 2 + 1] = ndy * speed + 0.25;
+      const big = Math.random() < 0.06;
+      data.misc[i * 4] = big ? 18 + Math.random() * 26 : 2.5 + Math.pow(Math.random(), 2.2) * 14;   // tamaño px
+      data.misc[i * 4 + 1] = dist * 0.22 + Math.random() * 0.08;                                    // retraso
+      data.misc[i * 4 + 2] = 0.9 + Math.random() * 0.9;                                             // vida
+      data.misc[i * 4 + 3] = Math.random();
+      data.color[i * 3] = px[o] / 255; data.color[i * 3 + 1] = px[o + 1] / 255; data.color[i * 3 + 2] = px[o + 2] / 255;
+      i++;
+    }
+    data.count = i;
+    return data;
+  }
+
+  function run(opts) {
+    const canvas = opts.canvas;
+    const source = opts.source;
+    const dpr = opts.dpr || 1;
+    const duration = opts.duration || 3.2;
+    const lite = !!opts.lite;
+    const W = source.width, H = source.height;
+    canvas.width = W; canvas.height = H;
+    const gl = canvas.getContext('webgl', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: false });
+    if (!gl) throw new Error('no webgl');
+
+    const pQuad = program(gl, VERT_QUAD, FRAG_QUAD.replace('OCTAVES', lite ? '3' : '5'));
+    const pDrop = program(gl, VERT_DROP, FRAG_DROP);
+
+    // textura con la "foto" de la página
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, source);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    const quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
+    const aspect = W / H;
+    const origin = { x: opts.origin.x / (W / dpr), y: 1 - opts.origin.y / (H / dpr) };
+    const drops = buildDrops(source, origin, lite ? 2200 : 6500, aspect);
+    const mk = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW); return b; };
+    const bStart = mk(drops.start), bVel = mk(drops.vel), bMisc = mk(drops.misc), bColor = mk(drops.color);
+
+    const bgc = opts.bg || [18 / 255, 25 / 255, 27 / 255];
+    const U = (p, n) => gl.getUniformLocation(p, n);
+    const uq = { tex: U(pQuad, 'uTex'), res: U(pQuad, 'uRes'), origin: U(pQuad, 'uOrigin'), p: U(pQuad, 'uP'), time: U(pQuad, 'uTime'), bg: U(pQuad, 'uBg') };
+    const ud = { t: U(pDrop, 'uT'), dpr: U(pDrop, 'uDpr'), aspect: U(pDrop, 'uAspect') };
+    const aPos = gl.getAttribLocation(pQuad, 'aPos');
+    const attr = (n) => gl.getAttribLocation(pDrop, n);
+    const aStart = attr('aStart'), aVel = attr('aVel'), aMisc = attr('aMisc'), aColor = attr('aColor');
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.viewport(0, 0, W, H);
+
+    const EXPLODE_AT = 0.40;           // fracción de la duración
+    const dropsStart = duration * EXPLODE_AT;
+    const end = Math.max(duration, dropsStart + 0.3 + 1.8);
+    let t0 = null, exploded = false, stopped = false, raf = 0;
+
+    function frame(now) {
+      if (stopped) return;
+      if (t0 === null) t0 = now;
+      const t = (now - t0) / 1000;
+      const p = Math.min(t / duration, 1);
+
+      if (!exploded && p >= EXPLODE_AT) { exploded = true; opts.onExplode && opts.onExplode(); }
+
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+
+      if (p < 1) {
+        gl.useProgram(pQuad);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.uniform1i(uq.tex, 0);
+        gl.uniform2f(uq.res, W, H);
+        gl.uniform2f(uq.origin, origin.x, origin.y);
+        gl.uniform1f(uq.p, p);
+        gl.uniform1f(uq.time, t);
+        gl.uniform3f(uq.bg, bgc[0], bgc[1], bgc[2]);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(aPos);
+      }
+
+      if (t >= dropsStart && drops.count) {
+        gl.useProgram(pDrop);
+        const bind = (b, loc, n) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 0, 0); };
+        bind(bStart, aStart, 2); bind(bVel, aVel, 2); bind(bMisc, aMisc, 4); bind(bColor, aColor, 3);
+        gl.uniform1f(ud.t, t - dropsStart);
+        gl.uniform1f(ud.dpr, dpr);
+        gl.uniform1f(ud.aspect, aspect);
+        gl.drawArrays(gl.POINTS, 0, drops.count);
+        [aStart, aVel, aMisc, aColor].forEach(l => gl.disableVertexAttribArray(l));
+      }
+
+      if (t < end) raf = requestAnimationFrame(frame);
+      else finish();
+    }
+    function cleanup() {
+      [quad, bStart, bVel, bMisc, bColor].forEach(b => gl.deleteBuffer(b));
+      gl.deleteTexture(tex);
+      gl.deleteProgram(pQuad); gl.deleteProgram(pDrop);
+      gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    }
+    function finish() {
+      if (stopped) return;
+      stopped = true;
+      cleanup();
+      opts.onDone && opts.onDone();
+    }
+    // Dibuja ya el primer fotograma (idéntico a la página) para evitar parpadeos.
+    frame(performance.now());
+    t0 = performance.now();
+    return {
+      stop() { if (stopped) return; stopped = true; cancelAnimationFrame(raf); cleanup(); }
+    };
+  }
+
+  window.LiquidFX = { supported, run };
+})();

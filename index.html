@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dave Luxx — Find Yourself</title>
+<meta name="description" content="Dave Luxx — artista, productor musical e ingeniero de sonido. Find Yourself, Part. I.">
+<meta name="theme-color" content="#12191b">
+<meta property="og:title" content="Dave Luxx — Find Yourself">
+<meta property="og:description" content="Find Yourself — Part. I. Artist · Music Producer · Sound Engineer.">
+<meta property="og:image" content="https://daveluxx.com/assets/img/og.jpg">
+<meta property="og:url" content="https://daveluxx.com/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://daveluxx.com/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-tight-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body data-title-key="meta.home">
+<header class="site-header" data-snap="box">
+  <a class="brand" href="./" aria-label="Dave Luxx"><img data-snap="img" data-critical src="assets/img/dave-luxx-logo.png" width="367" height="50" alt="Dave Luxx"></a>
+  <nav class="nav" aria-label="Menú">
+    <a href="visuals/" data-snap="text" data-i18n="nav.visuals">Visuales</a>
+    <a href="contact/" data-snap="text" data-i18n="nav.contact">Contacto</a>
+    <div class="lang" role="group" aria-label="Idioma / Langue">
+      <button type="button" data-lang="es" data-snap="text">ES</button><span class="sep" data-snap="text">/</span><button type="button" data-lang="fr" data-snap="text">FR</button>
+    </div>
+  </nav>
+  <span class="hline" data-snap="box" aria-hidden="true"></span>
+</header>
+
+<main class="stage" id="home">
+  <section class="type">
+    <span class="rule" data-snap="box" aria-hidden="true"></span>
+    <h1 class="release" aria-label="Find Yourself">
+      <span class="line"><span class="word" data-snap="text">FIND</span></span>
+      <span class="line"><span class="word outline" data-snap="text">YOURSELF</span></span>
+    </h1>
+    <div class="parts" aria-label="Find Yourself">
+      <button type="button" class="part" data-track="I" data-snap="box"><svg data-snap="svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg><span class="label" data-snap="text">PART. I</span><span class="soon" data-i18n="soon">Próximamente</span></button>
+      <button type="button" class="part" data-track="II" data-snap="box"><svg data-snap="svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg><span class="label" data-snap="text">PART. II</span><span class="soon" data-i18n="soon">Próximamente</span></button>
+      <button type="button" class="part" data-track="III" data-snap="box"><svg data-snap="svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1L11 6 2 11Z"/></svg><span class="label" data-snap="text">PART. III</span><span class="soon" data-i18n="soon">Próximamente</span></button>
+    </div>
+    <ul class="roles">
+      <li data-snap="text">Artist</li>
+      <li data-snap="text">Music Producer</li>
+      <li data-snap="text">Sound Engineer</li>
+    </ul>
+    <div class="signal" aria-hidden="true"><svg data-snap="svg" viewBox="0 0 145 28" fill="none"><path d="M0 14H23L29 10L35 18L41 6L47 22L53 2L59 26L65 8L71 20L77 12L83 15L90 14H145" stroke="currentColor" stroke-width=".8"/></svg></div>
+  </section>
+  <figure class="art">
+    <span class="frame" data-snap="box" aria-hidden="true"></span>
+    <div class="pic">
+      <picture>
+        <source type="image/webp" srcset="assets/img/portada-v1-900.webp 900w, assets/img/portada-v1-1400.webp 1400w" sizes="(max-width:760px) 100vw, 55vw">
+        <img data-snap="img" data-critical src="assets/img/portada-v1-1400.jpg" srcset="assets/img/portada-v1-900.jpg 900w, assets/img/portada-v1-1400.jpg 1400w" sizes="(max-width:760px) 100vw, 55vw" width="1400" height="1400" alt="Silueta alzando las manos hacia la luna creciente en un cielo turquesa y naranja" fetchpriority="high">
+      </picture>
+    </div>
+    <span class="corner" data-snap="box" aria-hidden="true"></span>
+  </figure>
+</main>
+
+<!-- Videoclip -->
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Find Yourself">
+  <div class="player-video"><div class="frame-box"><div id="yt"></div></div></div>
+  <div class="player-ui">
+    <p class="player-title"><b>Find Yourself</b> — <span id="player-part">Part. I</span></p>
+    <div class="player-actions">
+      <span id="player-listen" class="player-actions"></span>
+      <button type="button" class="ui-link" id="player-close"><span data-i18n="close">Cerrar</span><span class="x" aria-hidden="true"></span></button>
+    </div>
+  </div>
+  <button type="button" class="ui-link unmute" id="player-unmute" data-i18n="unmute">Activar sonido</button>
+</div>
+<canvas class="fx" id="fx" aria-hidden="true"></canvas>
+
+<script src="assets/js/config.js"></script>
+<script src="assets/js/i18n.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/snapshot.js"></script>
+<script src="assets/js/liquid.js"></script>
+<script src="assets/js/home.js"></script>
+</body>
+</html>

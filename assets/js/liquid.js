@@ -8,6 +8,9 @@
  *  3. Revelado:  se abren agujeros orgánicos con borde de tinta por los que
  *                aparece lo que hay detrás (el videoclip).
  *
+ *  + Plasma:   en la explosión nace una bola de plasma magenta (filamentos,
+ *              núcleo con rayos cian, humo violeta) que llena la pantalla y se disipa.
+ *
  * window.LiquidFX.run({ canvas, source, origin:{x,y}, duration, onExplode, onDone })
  */
 (function () {
@@ -153,6 +156,7 @@ precision mediump float;
 varying vec3 vColor;
 varying float vAlpha;
 varying float vSeed;
+uniform float uHeat;
 void main(){
   vec2 c = gl_PointCoord - 0.5;
   // gotas ligeramente irregulares
@@ -161,8 +165,120 @@ void main(){
   float d = length(c);
   float a = smoothstep(rad, rad - 0.06, d) * vAlpha;
   vec3 col = vColor * (1.0 + 0.35*smoothstep(0.3, 0.0, length(c - vec2(-0.12, -0.12))));
+  // recién salidas de la explosión, las gotas arden en magenta
+  col = mix(col, vec3(1.0, 0.45, 0.95), uHeat*0.7) + vec3(0.5,0.1,0.45)*uHeat;
   gl_FragColor = vec4(col*a, a);
 }`;
+
+
+  /* Plasma: bola de energía que nace en el clic, se expande hasta llenar la
+     pantalla, se vacía por dentro (rayos cian alrededor de un núcleo oscuro,
+     humo violeta) y se disipa en filamentos magenta. Se pinta a media
+     resolución y se suma a lo que hay debajo (brillo aditivo). */
+  const FRAG_PLASMA = `
+precision highp float;
+varying vec2 vUv;
+uniform vec2 uRes;
+uniform vec2 uOrigin;
+uniform float uT;      // segundos desde la explosión
+uniform float uLife;   // duración del plasma
+uniform float uCover;  // distancia del centro a la esquina más lejana
+
+float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f*f*(3.0-2.0*f);
+  return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x), mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x), u.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.5;
+  for(int i=0;i<OCTAVES;i++){ v += a*noise(p); p = p*2.07+vec2(1.7,9.2); a *= 0.5; }
+  return v;
+}
+// línea fina donde el ruido cruza 0,5 (filamentos)
+float ridge(float n, float k){ float x = (n-0.5)*k; return exp(-x*x); }
+
+void main(){
+  float aspect = uRes.x/uRes.y;
+  float t = uT;
+  // el centro se desplaza un poco desde el clic hacia el centro de la pantalla
+  vec2 c = mix(uOrigin, vec2(0.5), 0.15 + 0.5*(1.0-exp(-2.0*t)));
+  vec2 d = vUv - c; d.x *= aspect;
+  float r = length(d);
+  vec2 dir = d / max(r, 1e-4);
+  float ang = atan(d.y, d.x);
+
+  float env = smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(uLife*0.45, uLife, t));
+  float late = smoothstep(0.6, uLife*0.8, t);          // 0 → 1 mientras se disipa
+
+  float sz = min(1.0, aspect*1.4);                     // en vertical (móvil) la bola empieza más pequeña
+  float R = sz*(0.03 + 0.42*(1.0 - exp(-2.6*t))) + uCover*0.75*smoothstep(0.5, 3.0, t);    // radio de la bola
+  vec2 p = d / R;
+  float rn = r / R;
+
+  // torsión lenta (más en el centro) + flujo con domain warping
+  float sw = 0.25*t + 0.6*exp(-rn*1.5);
+  vec2 pr = mat2(cos(sw),-sin(sw),sin(sw),cos(sw)) * p;
+  vec2 q = pr*1.6;
+  vec2 w = vec2(fbm(q*1.2 + vec2(0.0, t*0.4)), fbm(q*1.2 + vec2(5.2,1.3) - t*0.35)) - 0.5;
+  vec2 q1 = q + w*2.0;
+  vec2 w2 = vec2(fbm(q1*2.6 + vec2(2.1, t*0.5)), fbm(q1*2.6 + vec2(7.7, -t*0.45))) - 0.5;   // turbulencia fina
+  vec2 q2 = q1 + w2*0.9 - dir*t*0.25;
+
+  // borde irregular, con lóbulos
+  float eN = fbm(dir*1.7 + w*1.2 + vec2(t*0.3, 3.0));
+  float b = 0.82 + 1.3*(eN-0.5) + 0.35*w.x;
+  float inside = smoothstep(b + 0.06, b - 0.28, rn);
+  float rim = exp(-pow((rn - b*0.84)/(0.2*b), 2.0));
+
+  // filamentos: dos escalas
+  float n1 = fbm(q2*2.6 + vec2(t*0.15, -t*0.1));
+  float n2 = fbm(q2*6.5 + w*3.0 - t*0.2 + 11.0);
+  float n3 = noise(q2*22.0 + w*6.0 + t*0.5);
+  float n4 = noise(q2*55.0 - w2*8.0 - t*0.7);
+  float f1 = ridge(n1, 18.0) * (0.55 + 0.9*n3);
+  float f2 = ridge(n2, 20.0) * (0.4 + 1.0*n3);
+  float f3 = ridge(n3, 7.0) * n4;                                     // rizos finos
+  float grain = n3*n4;
+
+  // el interior se vacía con el tiempo
+  float hollow = smoothstep(0.1, 1.5, t) * 0.5;
+  float shell = smoothstep(hollow*0.45, hollow + 0.3, rn);
+
+  float flash = exp(-t*4.5);
+  float core  = exp(-r/(0.025 + 0.3*t)) * 3.0 * flash;
+  float white = inside * (1.0 - smoothstep(0.0, 0.8, t)) * (0.6 + 1.6*f1 + 0.8*f2);
+  float pink  = inside * shell * (1.4*f1 + 1.1*f2 + 0.6*f3 + 0.1 + 0.25*grain) * (0.12 + 1.8*rim) * (1.0 - 0.45*late);
+  pink += smoothstep(b + 0.5, b, rn) * (1.0 - inside) * (f2*1.6 + f1*0.8 + f3*0.6) * (1.0 - 0.4*late);     // jirones fuera del borde
+  float smoke = fbm(q2*3.2 - t*0.12 + 4.0);
+  float violet = inside * (0.2 + 1.2*smoke*smoke + 1.6*grain + 0.5*f2 + 0.5*f3) * smoothstep(0.05, 0.5, t);
+
+  // rayos cian desde el núcleo (frecuencias enteras: sin costura en el ángulo)
+  float rays = pow(0.5+0.5*sin(ang*47.0 + 2.0*sin(ang*7.0) + t*0.8), 10.0)
+             + 0.8*pow(0.5+0.5*sin(ang*29.0 - 3.0*sin(ang*5.0) - t*0.6), 14.0);
+  float rlen = 0.04 + 0.08*noise(dir*4.0 + 2.0);                       // largo desigual de cada rayo
+  float rayZone = smoothstep(0.006, 0.025, rn) * exp(-rn/rlen);
+  float cyan = (rays*2.2 + 0.3) * rayZone * smoothstep(0.2, 0.7, t) * (1.0 - 0.5*late) * 1.5;
+  float hole = smoothstep(0.03, 0.0, rn*R) * smoothstep(0.25, 0.7, t);
+
+  vec3 e = white*vec3(1.0,0.86,1.0)*2.0
+         + core*vec3(1.0,0.95,1.0)
+         + pink*vec3(1.0,0.2,0.82)*1.7
+         + violet*vec3(0.26,0.10,0.95)*0.85
+         + cyan*vec3(0.2,0.78,1.0);
+  e += vec3(0.32,0.04,0.38) * exp(-rn*1.1) * 0.55;                         // resplandor
+  e *= 1.0 - hole*0.9;
+  vec3 col = (1.0 - exp(-e)) * env;
+  float lum = max(col.r, max(col.g, col.b));
+  float a = max(clamp(inside*0.55 + 0.4*exp(-rn*0.9), 0.0, 0.85) * env, lum*0.7);
+  gl_FragColor = vec4(col, a);
+}`;
+
+  const FRAG_COPY = `
+precision mediump float;
+varying vec2 vUv;
+uniform sampler2D uTex;
+void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
 
   function compile(gl, type, src) {
     const s = gl.createShader(type);
@@ -239,6 +355,8 @@ void main(){
 
     const pQuad = program(gl, VERT_QUAD, FRAG_QUAD.replace('OCTAVES', lite ? '3' : '5'));
     const pDrop = program(gl, VERT_DROP, FRAG_DROP);
+    const pPlasma = program(gl, VERT_QUAD, FRAG_PLASMA.replace('OCTAVES', lite ? '3' : '5'));
+    const pCopy = program(gl, VERT_QUAD, FRAG_COPY);
 
     // textura con la "foto" de la página
     const tex = gl.createTexture();
@@ -263,8 +381,30 @@ void main(){
     const bgc = opts.bg || [18 / 255, 25 / 255, 27 / 255];
     const U = (p, n) => gl.getUniformLocation(p, n);
     const uq = { tex: U(pQuad, 'uTex'), res: U(pQuad, 'uRes'), origin: U(pQuad, 'uOrigin'), p: U(pQuad, 'uP'), time: U(pQuad, 'uTime'), bg: U(pQuad, 'uBg') };
-    const ud = { t: U(pDrop, 'uT'), dpr: U(pDrop, 'uDpr'), aspect: U(pDrop, 'uAspect') };
+    const ud = { t: U(pDrop, 'uT'), dpr: U(pDrop, 'uDpr'), aspect: U(pDrop, 'uAspect'), heat: U(pDrop, 'uHeat') };
+    const up = { res: U(pPlasma, 'uRes'), origin: U(pPlasma, 'uOrigin'), t: U(pPlasma, 'uT'), life: U(pPlasma, 'uLife'), cover: U(pPlasma, 'uCover') };
+    const uc = { tex: U(pCopy, 'uTex') };
     const aPos = gl.getAttribLocation(pQuad, 'aPos');
+    const aPosP = gl.getAttribLocation(pPlasma, 'aPos');
+    const aPosC = gl.getAttribLocation(pCopy, 'aPos');
+
+    // Plasma a media resolución (es suave; ahorra mucha GPU)
+    const PS = 0.5;
+    const PW = Math.max(2, Math.round(W * PS)), PH = Math.max(2, Math.round(H * PS));
+    const pTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, pTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, PW, PH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, pTex, 0);
+    const fboOk = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    // distancia (en alturas de pantalla) a la esquina más lejana del centro del plasma
+    const cover = Math.max(...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => Math.hypot((x - 0.5) * aspect, y - 0.5))) + 0.25;
     const attr = (n) => gl.getAttribLocation(pDrop, n);
     const aStart = attr('aStart'), aVel = attr('aVel'), aMisc = attr('aMisc'), aColor = attr('aColor');
 
@@ -275,6 +415,7 @@ void main(){
     const EXPLODE_AT = 0.26;           // fracción de la duración
     const dropsStart = duration * EXPLODE_AT;
     const end = Math.max(duration, dropsStart + 0.3 + 2.9);
+    const plasmaLife = duration - dropsStart - 0.1;
     let t0 = null, exploded = false, stopped = false, raf = 0;
 
     function frame(now) {
@@ -312,8 +453,38 @@ void main(){
         gl.uniform1f(ud.t, t - dropsStart);
         gl.uniform1f(ud.dpr, dpr);
         gl.uniform1f(ud.aspect, aspect);
+        gl.uniform1f(ud.heat, Math.exp(-(t - dropsStart) * 1.6));
         gl.drawArrays(gl.POINTS, 0, drops.count);
         [aStart, aVel, aMisc, aColor].forEach(l => gl.disableVertexAttribArray(l));
+      }
+
+      const tp = t - dropsStart;
+      if (fboOk && tp >= 0 && tp < plasmaLife) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, PW, PH);
+        gl.disable(gl.BLEND);
+        gl.useProgram(pPlasma);
+        gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+        gl.enableVertexAttribArray(aPosP);
+        gl.vertexAttribPointer(aPosP, 2, gl.FLOAT, false, 0, 0);
+        gl.uniform2f(up.res, W, H);
+        gl.uniform2f(up.origin, origin.x, origin.y);
+        gl.uniform1f(up.t, tp);
+        gl.uniform1f(up.life, plasmaLife);
+        gl.uniform1f(up.cover, cover);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(aPosP);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.viewport(0, 0, W, H);
+        gl.enable(gl.BLEND);
+        gl.useProgram(pCopy);
+        gl.enableVertexAttribArray(aPosC);
+        gl.vertexAttribPointer(aPosC, 2, gl.FLOAT, false, 0, 0);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, pTex);
+        gl.uniform1i(uc.tex, 0);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disableVertexAttribArray(aPosC);
       }
 
       if (t < end) raf = requestAnimationFrame(frame);
@@ -321,8 +492,8 @@ void main(){
     }
     function cleanup() {
       [quad, bStart, bVel, bMisc, bColor].forEach(b => gl.deleteBuffer(b));
-      gl.deleteTexture(tex);
-      gl.deleteProgram(pQuad); gl.deleteProgram(pDrop);
+      gl.deleteTexture(tex); gl.deleteTexture(pTex); gl.deleteFramebuffer(fbo);
+      gl.deleteProgram(pQuad); gl.deleteProgram(pDrop); gl.deleteProgram(pPlasma); gl.deleteProgram(pCopy);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
     }
     function finish() {

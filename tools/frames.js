@@ -14,7 +14,7 @@ const stub=`window.YT={Player:function(id,o){var el=document.getElementById(id);
   await p.evaluate(()=>{window.__vt=performance.now();const pn=performance.now.bind(performance);performance.now=()=>window.__vt;window.__q=[];window.requestAnimationFrame=cb=>{window.__q.push(cb);return window.__q.length};window.__step=dt=>{window.__vt+=dt;const q=window.__q;window.__q=[];q.forEach(cb=>cb(window.__vt));};});
   if(mode==='m') await p.tap('.part[data-track="I"]'); else await p.click('.part[data-track="I"]');
   await p.waitForFunction(()=>document.getElementById('fx').style.display==='block');
-  const times=[0,0.6,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.0,4.5,5.2];
+  const times=process.argv[3]?process.argv[3].split(',').map(Number):[0,0.6,1.2,1.6,2.0,2.4,2.8,3.2,3.6,4.0,4.5,5.2];
   let cur=0;
   for(const t of times){ await p.evaluate(dt=>window.__step(dt),(t-cur)*1000); cur=t; await p.screenshot({path:OUT+mode+'-f'+String(t).replace('.','_')+'.png'}); }
   console.log(errs.join('\n'));

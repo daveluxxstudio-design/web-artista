@@ -53,16 +53,19 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 ## 4. Siguiente paso inmediato
 
-**Opción B elegida: efecto de "explosión de plasma" hecho con código (WebGL)**, inspirado en este vídeo de referencia de Vimeo: https://vimeo.com/94216941 (a partir del segundo 13). Claude no puede ver vídeos: **Dave va a mandar capturas** (6–10 fotogramas clave: antes, inicio de la explosión, expansión, desvanecimiento).
-Con las capturas: analizar forma, color, brillo y textura y añadir al shader/partículas de la fase de explosión:
-- Brillo energético aditivo, filamentos y resplandor (tipo bloom).
-- Mantener la transición licuado → explosión → disolución → vídeo.
-Recrear el **estilo**, no copiar el vídeo (derechos de autor).
-(Opción A, descartada por ahora: clip de After Effects/Artlist sobre negro superpuesto con `mix-blend-mode: screen`.)
+**Hecho (7/12/2026): efecto de "explosión de plasma" con código (opción B)**, a partir de las capturas de Dave del vídeo de referencia (https://vimeo.com/94216941, desde el s. 13). Se recrea el estilo, no el vídeo.
+- `FRAG_PLASMA` en `assets/js/liquid.js`, se pinta a media resolución en un framebuffer y se suma encima (brillo aditivo) desde la explosión (1,3 s) hasta ~4,9 s.
+- Secuencia: destello blanco en el clic → bola con borde irregular y filamentos magenta → el interior se vacía: humo violeta-azul granulado, núcleo oscuro con rayos cian cortos → se expande más allá de la pantalla, deja jirones rosas y se disipa sobre el vídeo.
+- El centro se desplaza del botón PART. I hacia el centro de la pantalla. En vertical (móvil) la bola empieza más pequeña. Las gotas salen "ardiendo" en magenta y luego recuperan su color.
+- Ajustes rápidos dentro del shader: tamaño/velocidad (`R`), largo de los rayos (`rlen`), cantidad de filamentos (`pink`), humo (`violet`), colores en el bloque `vec3 e = ...`.
+
+**Siguiente:** que Dave lo vea en la vista previa y diga qué ajustar (intensidad, colores, duración, más o menos rayos…).
+Opción A (descartada por ahora): clip de After Effects/Artlist sobre negro superpuesto con `mix-blend-mode: screen`.
 
 ## 5. Pendiente del cliente
 
-- [ ] Capturas del vídeo de plasma de referencia.
+- [x] Capturas del vídeo de plasma de referencia.
+- [ ] Dar su opinión sobre el efecto de plasma en la vista previa.
 - [ ] Enlaces de Part I en Spotify y Qobuz (`tracks.I.listen`).
 - [ ] Perfiles: Spotify, Instagram, Facebook, TikTok, YouTube, Qobuz (`socials`).
 - [ ] Clave de **web3forms.com** para el formulario (`web3formsKey`), registrada con info@daveluxx.com. Sin clave, el formulario abre el programa de correo (mailto).
@@ -83,6 +86,6 @@ Recrear el **estilo**, no copiar el vídeo (derechos de autor).
 ## 7. Cómo probar el efecto (para Claude)
 
 - Servidor local: `python3 -m http.server 8765 --bind 127.0.0.1` desde la raíz del repositorio.
-- `tools/frames.js [d|m]`: Playwright con reloj virtual (sustituye `performance.now` y `requestAnimationFrame`) y YouTube simulado; captura fotogramas del efecto en `/tmp/dl-shots/`. Luego `python3 tools/sheet.py d` monta una hoja de contacto.
+- `tools/frames.js [d|m]`: Playwright con reloj virtual (sustituye `performance.now` y `requestAnimationFrame`) y YouTube simulado; captura fotogramas del efecto en `/tmp/dl-shots/` (opcional: tiempos en segundos separados por comas como 2.º argumento, p. ej. `node tools/frames.js d 1.35,1.9,2.5`). Luego `python3 tools/sheet.py d` monta una hoja de contacto.
 - `tools/pages.js`: capturas de Visuales/Contacto/404 en escritorio (ES) y móvil (FR).
 - Chromium necesita `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` para WebGL.

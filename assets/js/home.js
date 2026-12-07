@@ -42,7 +42,7 @@
   document.addEventListener('langchange', refreshParts);
 
   /* ── YouTube IFrame API (se carga tras la animación de entrada) ── */
-  let ytReady = null, player = null, playerVideo = null, playerReady = false, wantPlay = false;
+  let ytReady = null, player = null, playerVideo = null, playerReady = false, wantPlay = false, wantPrime = false, priming = false;
   function loadYT() {
     if (ytReady) return ytReady;
     ytReady = new Promise((res, rej) => {
@@ -67,8 +67,13 @@
         videoId,
         playerVars: { autoplay: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3, color: 'white', hl: I18N.lang, cc_lang_pref: I18N.lang },
         events: {
-          onReady: () => { playerReady = true; if (wantPlay) startPlayback(); res(player); },
+          onReady: () => { playerReady = true; if (wantPlay) startPlayback(); else if (wantPrime) primePlayback(); res(player); },
           onStateChange: e => {
+            if (e.data === 1 && priming) {                   // desbloqueo en silencio: pausar y esperar
+              priming = false;
+              try { player.pauseVideo(); player.seekTo(0, true); } catch (err) {}
+              return;
+            }
             if (e.data === 1) checkSound();                  // reproduciendo
             if (e.data === 0 && isOpen) close();             // terminado → volver a la portada
           }
@@ -76,16 +81,31 @@
       });
     }));
   }
-  function startPlayback() {
-    wantPlay = true;
+  /* Móvil: el sonido solo se permite si el vídeo se pone en marcha dentro del
+     propio toque. Lo arrancamos en silencio y lo pausamos en cuanto empieza;
+     así queda desbloqueado y no se oye nada hasta que aparece el videoclip. */
+  function primePlayback() {
+    wantPrime = true;
     if (!player || !playerReady) return;
-    try { player.seekTo(0, true); player.unMute(); player.playVideo(); } catch (e) {}
-    // Si el navegador bloquea el sonido, arrancamos en silencio y ofrecemos activarlo.
-    setTimeout(() => {
+    wantPrime = false;
+    priming = true;
+    try { player.mute(); player.seekTo(0, true); player.playVideo(); } catch (e) { priming = false; }
+  }
+  function startPlayback() {
+    wantPlay = true; wantPrime = false; priming = false;
+    if (!player || !playerReady) return;
+    try { player.seekTo(0, true); player.unMute(); player.setVolume(100); player.playVideo(); } catch (e) {}
+    // Si el navegador bloquea el sonido, seguimos en silencio y ofrecemos activarlo.
+    // (3 = cargando: se da otra oportunidad antes de decidir.)
+    let tries = 0;
+    const check = () => {
       if (!isOpen || !player || !player.getPlayerState) return;
-      if (player.getPlayerState() !== 1) { try { player.mute(); player.playVideo(); } catch (e) {} }
+      const st = player.getPlayerState();
+      if (st === 3 && tries++ < 3) return setTimeout(check, 1200);
+      if (st !== 1) { try { player.mute(); player.playVideo(); } catch (e) {} }
       checkSound();
-    }, 1600);
+    };
+    setTimeout(check, 1600);
   }
   function checkSound() {
     const muted = player && player.isMuted && player.isMuted();
@@ -120,7 +140,7 @@
     busy = true; current = key; lastFocus = btn;
     partLabel.textContent = 'Part. ' + key;
     renderListen(track);
-    wantPlay = false;
+    wantPlay = false; wantPrime = false; priming = false;
     const playerP = ensurePlayer(track.youtube).catch(() => null);
 
     // Terminar cualquier animación de entrada pendiente para fotografiar la página quieta
@@ -130,8 +150,8 @@
     const r = btn.getBoundingClientRect();
     const origin = { x: r.left + r.width * 0.35, y: r.top + r.height / 2 };
 
-    // En móvil el sonido solo se permite dentro del propio toque: arrancamos ya.
-    if (isTouch) startPlayback();
+    // En móvil hay que poner el vídeo en marcha dentro del propio toque (en silencio y en pausa).
+    if (isTouch) primePlayback();
 
     const useFx = !reduceMotion && window.LiquidFX && window.LiquidFX.supported();
     if (!useFx) {

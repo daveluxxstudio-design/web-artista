@@ -43,13 +43,12 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 - `index.html` portada + animación de entrada + efecto + reproductor YouTube (IFrame API, youtube-nocookie, se precarga tras la entrada; si el navegador bloquea el sonido sale "Activar sonido").
 - `visuals/`, `contact/`, `404.html`, favicon (luna), imagen OG, `.nojekyll`.
-- Efecto (`assets/js/liquid.js`), duración **9 s** (tiempos en la constante `T` al principio del archivo):
-  - Licuado 0–2,5 s (onda desde el clic, goteo por columnas, flujo de ruido "domain-warped"; se intensifica poco a poco).
-  - Fundido a negro 2,5–3 s.
-  - Plasma 3–6 s: bola de plasma desde el **centro de la pantalla** que crece 3 s (destello blanco → filamentos magenta, interior de humo violeta). **Sin rayos** (el cliente los quitó: "solo plasma").
-  - Disipación 6–9 s: el negro se abre en agujeros orgánicos y el plasma se deshace en jirones; aparece el vídeo detrás.
-  - El vídeo arranca desde el principio al empezar la disipación (`onReveal`, 5,8 s). En táctil se arranca también en el propio toque (para que el móvil permita el sonido) y se reinicia en `onReveal`.
-  - Ya no hay explosión de la página ni gotas (se quitaron con este cambio de secuencia).
+- Efecto (`assets/js/liquid.js`), duración **8,6 s** (tiempos en la constante `T` al principio del archivo):
+  - Licuado 0–2,6 s (onda desde el clic, goteo por columnas, flujo de ruido "domain-warped"; se intensifica poco a poco). La página se sigue licuando bajo el plasma.
+  - **Sin fundido a negro** (quitado a petición del cliente).
+  - Plasma 2,6–5,6 s: bola de plasma desde el **centro de la pantalla** que crece 3 s sobre la página licuada; la página se apaga solo donde la cubre la bola (`uBall`). **Sin rayos** ("solo plasma").
+  - Disipación 5,6–8,6 s: el fondo se abre en agujeros orgánicos y el plasma se deshace en jirones; aparece el vídeo detrás.
+  - **Música/vídeo:** empiezan desde el principio al aparecer el videoclip (`onReveal`, ~5,4 s). En táctil, el toque solo pone el vídeo en marcha **en silencio y lo pausa** al instante (`primePlayback`) para que el móvil permita luego el sonido; así no se oye empezar–parar–empezar. Si aun así el navegador bloquea el sonido, sale "Activar sonido".
 - `assets/js/snapshot.js`: dibuja en canvas los elementos con `data-snap` (box/img/svg/text) para que el efecto deforme una copia exacta de la página. Cualquier elemento nuevo visible en la portada debe llevar `data-snap`.
 - Todo lo editable está en `assets/js/config.js`; textos en `assets/js/i18n.js`.
 
@@ -57,15 +56,16 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 Efecto de plasma hecho con código (opción B), a partir de las capturas del vídeo de referencia (https://vimeo.com/94216941). Se recrea el estilo, no el vídeo.
 - 7/12/2026, v1: plasma sobre la explosión desde el botón PART. I, con rayos cian.
-- 7/12/2026, v2 (petición del cliente): licuado 2,5 s → fundido a negro 0,5 s → plasma desde el centro creciendo 3 s, sin rayos → disipación 1 s más lenta (3 s) con el vídeo apareciendo.
+- 7/12/2026, v2: licuado 2,5 s → fundido a negro 0,5 s → plasma desde el centro creciendo 3 s, sin rayos → disipación de 3 s.
+- 7/12/2026, v3 (petición del cliente): sin fundido a negro; la bola nace a los 2,6 s sobre la página que se licúa; la música empieza solo con el videoclip (antes en móvil empezaba, paraba y volvía a empezar).
 - Shader `FRAG_PLASMA`: tamaño/velocidad (`R`), filamentos (`pink`), humo (`violet`), colores en `vec3 e = ...`, disipación (`env`).
 
-**Siguiente:** que Dave revise la v2 en la vista previa y diga qué ajustar.
+**Siguiente:** que Dave revise la v3 en la vista previa y diga qué ajustar.
 
 ## 5. Pendiente del cliente
 
 - [x] Capturas del vídeo de plasma de referencia.
-- [ ] Dar su opinión sobre la v2 del efecto (licuado → negro → plasma → vídeo).
+- [ ] Dar su opinión sobre la v3 del efecto (licuado → plasma → vídeo) y el arranque de la música.
 - [ ] Enlaces de Part I en Spotify y Qobuz (`tracks.I.listen`).
 - [ ] Perfiles: Spotify, Instagram, Facebook, TikTok, YouTube, Qobuz (`socials`).
 - [ ] Clave de **web3forms.com** para el formulario (`web3formsKey`), registrada con info@daveluxx.com. Sin clave, el formulario abre el programa de correo (mailto).

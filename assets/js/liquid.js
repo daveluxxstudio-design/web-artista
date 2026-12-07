@@ -1,23 +1,23 @@
 /*
  * Efecto de transición de la portada al videoclip, en WebGL (9 s):
  *
- *  0,0–2,5 s  Licuado:    la imagen de la página se deforma como tinta en agua,
+ *  0,0–2,6 s  Licuado:    la imagen de la página se deforma como tinta en agua,
  *                         ondula desde el punto de clic y gotea hacia abajo.
- *  2,5–3,0 s  Fundido a negro.
- *  3,0–6,0 s  Plasma:     en el centro nace una bola de plasma magenta que crece
- *                         hasta llenar la pantalla.
- *  6,0–9,0 s  Disipación: el negro se abre en agujeros orgánicos y el plasma se
+ *  2,6–5,6 s  Plasma:     en el centro nace una bola de plasma magenta que crece
+ *                         sobre la página (que se sigue licuando y se apaga
+ *                         donde la cubre) hasta llenar la pantalla.
+ *  5,6–8,6 s  Disipación: el fondo se abre en agujeros orgánicos y el plasma se
  *                         deshace en jirones; detrás aparece el vídeo.
  *
  * window.LiquidFX.run({ canvas, source, origin:{x,y}, lite, onReveal, onDone })
  *   onReveal se llama justo antes de la disipación (para arrancar el vídeo).
- *   Los tiempos están en T (window.LiquidFX.timeline).
+ *   Los tiempos están en T (window.LiquidFX.timeline). Duración total: 8,6 s.
  */
 (function () {
-  const T = { liquid: 2.5, black: 0.5, grow: 3.0, dissolve: 3.0 };
-  T.plasma = T.liquid + T.black;          // 3,0 s
-  T.reveal = T.plasma + T.grow;           // 6,0 s
-  T.end = T.reveal + T.dissolve;          // 9,0 s
+  const T = { liquid: 2.6, grow: 3.0, dissolve: 3.0 };
+  T.plasma = T.liquid;                    // 2,6 s: nace la bola
+  T.reveal = T.plasma + T.grow;           // 5,6 s
+  T.end = T.reveal + T.dissolve;          // 8,6 s
 
   const VERT_QUAD = `
 attribute vec2 aPos;
@@ -32,7 +32,8 @@ uniform vec2 uRes;
 uniform vec2 uOrigin;
 uniform float uTime;
 uniform vec3 uBg;
-uniform vec4 uTl;   // x: fin del licuado, y: negro total, z: inicio disolución, w: fin
+uniform vec4 uTl;   // x: nace el plasma, y: (sin uso), z: inicio disolución, w: fin
+uniform float uBall; // radio aproximado de la bola de plasma (alturas de pantalla)
 
 float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float noise(vec2 p){
@@ -55,12 +56,15 @@ void main(){
   float aspect = uRes.x/uRes.y;
   vec2 uv = vUv;
   float t = uTime;
-  float B = smoothstep(uTl.x, uTl.y, t);                       // fundido a negro
+  // La página se apaga solo donde la cubre la bola de plasma (sin fundido a negro)
+  vec2 dc0 = uv - 0.5; dc0.x *= aspect;
+  float B = smoothstep(uTl.x, uTl.x + 0.25, t) * smoothstep(uBall*1.05, uBall*0.5, length(dc0));
+  B = max(B, smoothstep(uTl.z - 0.6, uTl.z, t));
   float D = clamp((t - uTl.z) / (uTl.w - uTl.z), 0.0, 1.0);     // disolución del negro
   vec3 col = vec3(0.0);
 
   if (B < 1.0) {
-    float L = smoothstep(0.0, uTl.x*0.85, t);                 // licuado progresivo
+    float L = smoothstep(0.0, 2.2, t);                 // licuado progresivo
     float L2 = L*L;
     vec2 d = uv - uOrigin; d.x *= aspect;
     float r = length(d);
@@ -279,7 +283,7 @@ void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
     const origin = { x: opts.origin.x / (W / dpr), y: 1 - opts.origin.y / (H / dpr) };
     const bgc = opts.bg || [18 / 255, 25 / 255, 27 / 255];
     const U = (p, n) => gl.getUniformLocation(p, n);
-    const uq = { tex: U(pQuad, 'uTex'), res: U(pQuad, 'uRes'), origin: U(pQuad, 'uOrigin'), time: U(pQuad, 'uTime'), bg: U(pQuad, 'uBg'), tl: U(pQuad, 'uTl') };
+    const uq = { tex: U(pQuad, 'uTex'), res: U(pQuad, 'uRes'), origin: U(pQuad, 'uOrigin'), time: U(pQuad, 'uTime'), bg: U(pQuad, 'uBg'), tl: U(pQuad, 'uTl'), ball: U(pQuad, 'uBall') };
     const up = { res: U(pPlasma, 'uRes'), t: U(pPlasma, 'uT'), grow: U(pPlasma, 'uGrow'), life: U(pPlasma, 'uLife'), cover: U(pPlasma, 'uCover') };
     const uc = { tex: U(pCopy, 'uTex') };
     const aPos = gl.getAttribLocation(pQuad, 'aPos');
@@ -299,6 +303,14 @@ void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     // distancia (en alturas de pantalla) del centro a una esquina, con margen
     const cover = Math.hypot(0.5 * aspect, 0.5) + 0.25;
+    // misma fórmula del radio que en FRAG_PLASMA (para apagar la página bajo la bola)
+    const sz = Math.min(1, aspect * 1.4);
+    const sstep = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const ballR = (tp) => {
+      if (tp < 0) return 0;
+      const g = Math.min(1, tp / T.grow);
+      return (sz * (0.02 + 0.40 * (1 - Math.exp(-4 * g))) + cover * 0.8 * sstep(0.25, 1, g)) * 0.85;
+    };
 
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -317,7 +329,7 @@ void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
       gl.clearColor(0, 0, 0, 0);
       gl.clear(gl.COLOR_BUFFER_BIT);
 
-      // página licuada → negro → cortina negra que se abre
+      // página licuada (se apaga bajo la bola) → fondo que se abre
       gl.useProgram(pQuad);
       quadAttr(aPos);
       gl.activeTexture(gl.TEXTURE0);
@@ -327,7 +339,8 @@ void main(){ gl_FragColor = texture2D(uTex, vUv); }`;
       gl.uniform2f(uq.origin, origin.x, origin.y);
       gl.uniform1f(uq.time, t);
       gl.uniform3f(uq.bg, bgc[0], bgc[1], bgc[2]);
-      gl.uniform4f(uq.tl, T.liquid, T.plasma, T.reveal, T.end);
+      gl.uniform4f(uq.tl, T.plasma, 0, T.reveal, T.end);
+      gl.uniform1f(uq.ball, ballR(t - T.plasma));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.disableVertexAttribArray(aPos);
 

@@ -148,7 +148,7 @@
       fx.style.display = 'block';
       effect = window.LiquidFX.run({
         canvas: fx, source: snap, dpr, origin, lite,
-        duration: 3.2,
+        duration: 5.0,
         onExplode: () => { startPlayback(); },
         onDone: () => {
           fx.style.display = 'none'; effect = null; busy = false;
@@ -159,7 +159,7 @@
       // El vídeo queda detrás del lienzo; la página real se oculta.
       playerEl.classList.add('is-open'); isOpen = true;
       document.body.classList.add('is-away');
-      setTimeout(() => { if (isOpen) playerEl.classList.add('ui-in'); }, 2600);
+      setTimeout(() => { if (isOpen) playerEl.classList.add('ui-in'); }, 4200);
     } catch (err) {
       console.warn('[fx]', err);
       fx.style.display = 'none';

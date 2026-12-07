@@ -46,9 +46,10 @@ vec3 sampleTex(vec2 s){
 void main(){
   float aspect = uRes.x/uRes.y;
   vec2 uv = vUv;
-  float L = smoothstep(0.0, 0.46, uP);          // licuado
-  float E = smoothstep(0.40, 0.80, uP);         // explosión
-  float R = smoothstep(0.47, 0.985, uP);        // revelado
+  // Línea de tiempo (duración total 5 s): licuado 0–1,5 s · explosión 1,3–2,6 s · disolución 1,5–4,9 s
+  float L = smoothstep(0.0, 0.30, uP);          // licuado
+  float E = smoothstep(0.26, 0.52, uP);         // explosión
+  float R = clamp((uP - 0.27) / 0.72, 0.0, 1.0); // disolución / revelado (lenta y constante)
 
   vec2 d = uv - uOrigin; d.x *= aspect;
   float r = length(d);
@@ -91,7 +92,7 @@ void main(){
   s = uOrigin + so;
 
   // Separación cromática (los colores "sangran" como tinta)
-  float ca = 0.0015*Lr + 0.007*E;
+  float ca = 0.0015*Lr + 0.004*E;
   vec2 off = (w*3.0 + dirUv*0.6) * ca / (1.0 + burst*1.9);
   vec3 col;
   col.r = sampleTex(s + off).r;
@@ -102,11 +103,13 @@ void main(){
   float streak = fbm(s*vec2(3.0,14.0) + uTime*0.35);
   col *= 1.0 + (streak - 0.5) * 0.45 * Lr;
   float sheen = pow(max(0.0, w.x + w.y + 0.25), 3.0);
-  col += sheen * 0.35 * Lr * (1.0 - R);
+  col += sheen * 0.35 * Lr * (1.0 - E);
+  // la tinta restante se oscurece y pierde color mientras se disuelve
+  col = mix(col, vec3(dot(col, vec3(0.3,0.5,0.2))) * 0.7, R*0.55);
 
   // Máscara de revelado: agujeros orgánicos que nacen en el clic
   float n = fbm(vec2(uv.x*aspect, uv.y)*3.2 + w*1.6 + uTime*0.12);
-  float front = R*2.1 - r*0.55;
+  float front = 0.1 + R*1.15 - r*0.25;
   float edge = n - front;
   float a = smoothstep(0.0, 0.03, edge);
   // borde de tinta oscuro + filo de luz
@@ -114,7 +117,7 @@ void main(){
   col = mix(col, col*0.25 + uBg*0.2, rim*0.7*step(0.001,R));
   col += smoothstep(0.015, 0.0, abs(edge-0.02)) * 0.25 * step(0.001,R);
   // atenuación final
-  a *= 1.0 - smoothstep(0.93, 1.0, uP);
+  a *= 1.0 - smoothstep(0.9, 1.0, uP);
 
   gl_FragColor = vec4(col*a, a);
 }`;
@@ -134,7 +137,7 @@ void main(){
   float t = max(uT - aMisc.y, 0.0);
   float k = 2.4;                                   // rozamiento
   vec2 p = aStart + aVel * (1.0 - exp(-k*t)) / k;
-  p.y -= 0.22 * t * t;                             // gravedad
+  p.y -= 0.12 * t * t;                             // gravedad
   gl_Position = vec4(p*2.0-1.0, 0.0, 1.0);
   float life = aMisc.z;
   float grow = smoothstep(0.0, 0.12, t);
@@ -214,7 +217,7 @@ void main(){
       const big = Math.random() < 0.06;
       data.misc[i * 4] = big ? 18 + Math.random() * 26 : 2.5 + Math.pow(Math.random(), 2.2) * 14;   // tamaño px
       data.misc[i * 4 + 1] = dist * 0.22 + Math.random() * 0.08;                                    // retraso
-      data.misc[i * 4 + 2] = 0.9 + Math.random() * 0.9;                                             // vida
+      data.misc[i * 4 + 2] = 1.5 + Math.random() * 1.4;                                             // vida
       data.misc[i * 4 + 3] = Math.random();
       data.color[i * 3] = px[o] / 255; data.color[i * 3 + 1] = px[o + 1] / 255; data.color[i * 3 + 2] = px[o + 2] / 255;
       i++;
@@ -227,7 +230,7 @@ void main(){
     const canvas = opts.canvas;
     const source = opts.source;
     const dpr = opts.dpr || 1;
-    const duration = opts.duration || 3.2;
+    const duration = opts.duration || 5.0;
     const lite = !!opts.lite;
     const W = source.width, H = source.height;
     canvas.width = W; canvas.height = H;
@@ -269,9 +272,9 @@ void main(){
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.viewport(0, 0, W, H);
 
-    const EXPLODE_AT = 0.40;           // fracción de la duración
+    const EXPLODE_AT = 0.26;           // fracción de la duración
     const dropsStart = duration * EXPLODE_AT;
-    const end = Math.max(duration, dropsStart + 0.3 + 1.8);
+    const end = Math.max(duration, dropsStart + 0.3 + 2.9);
     let t0 = null, exploded = false, stopped = false, raf = 0;
 
     function frame(now) {

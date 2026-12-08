@@ -1,19 +1,19 @@
 /*
- * Efecto de transición de la portada al videoclip, en WebGL (5,6 s):
+ * Efecto de transición de la portada al videoclip, en WebGL (6,6 s):
  *
  *  0,0–2,6 s  Licuado:    la imagen de la página se deforma como tinta en agua,
  *                         ondula desde el punto de clic y gotea hacia abajo.
  *  2,6 s      Empieza el videoclip (onReveal).
  *  2,6–4,8 s  El licuado se deshace en agujeros orgánicos desde el clic.
- *  2,6–5,6 s  Fundido de cine desde negro: el vídeo aparece detrás.
+ *  2,6–6,6 s  Fundido de cine desde negro: el vídeo aparece detrás.
  *
  * window.LiquidFX.run({ canvas, source, origin:{x,y}, lite, onReveal, onDone })
  *   Los tiempos están en T (window.LiquidFX.timeline).
  */
 (function () {
-  const T = { liquid: 2.6, dissolve: 2.2, fade: 3.0 };
+  const T = { liquid: 2.6, dissolve: 2.2, fade: 4.0 };
   T.reveal = T.liquid;                                  // 2,6 s: arranca el vídeo
-  T.end = T.reveal + Math.max(T.dissolve, T.fade);      // 5,6 s
+  T.end = T.reveal + Math.max(T.dissolve, T.fade);      // 6,6 s
 
   const VERT_QUAD = `
 attribute vec2 aPos;

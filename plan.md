@@ -43,11 +43,11 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 - `index.html` portada + animación de entrada + efecto + reproductor YouTube (IFrame API, youtube-nocookie, se precarga tras la entrada; si el navegador bloquea el sonido sale "Activar sonido").
 - `visuals/`, `contact/`, `404.html`, favicon (luna), imagen OG, `.nojekyll`.
-- Efecto (`assets/js/liquid.js`), duración **5,6 s** (tiempos en la constante `T` al principio del archivo):
+- Efecto (`assets/js/liquid.js`), duración **6,6 s** (tiempos en la constante `T` al principio del archivo):
   - Licuado 0–2,6 s (onda desde el clic, goteo por columnas, flujo de ruido "domain-warped"; se intensifica poco a poco).
   - A los 2,6 s **arranca el videoclip con su sonido** (`onReveal`).
   - 2,6–4,8 s: el licuado se deshace en agujeros orgánicos desde el clic (y se va apagando).
-  - 2,6–5,6 s: **fundido de cine desde negro** (curva coseno, arranque y final suaves) con el que aparece el vídeo detrás.
+  - 2,6–6,6 s: **fundido de cine desde negro** (4 s; antes 3 s) (curva coseno, arranque y final suaves) con el que aparece el vídeo detrás.
   - **Sin plasma ni fundido a negro previo** (el cliente los quitó el 8/12/2026).
   - **Música/vídeo:** en táctil, el toque solo pone el vídeo en marcha **en silencio y lo pausa** al instante (`primePlayback`) para que el móvil permita luego el sonido. Si aun así el navegador lo bloquea, sale "Activar sonido".
 - `assets/js/snapshot.js`: dibuja en canvas los elementos con `data-snap` (box/img/svg/text) para que el efecto deforme una copia exacta de la página. Cualquier elemento nuevo visible en la portada debe llevar `data-snap`.
@@ -57,7 +57,7 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 Historia del efecto de transición:
 - 7/12/2026: se probó una "explosión de plasma" hecha con código (opción B, inspirada en https://vimeo.com/94216941), en tres versiones.
-- 8/12/2026: el cliente **quitó el plasma**. Versión actual: licuado 2,6 s → arranca el tema → el licuado se deshace mientras el vídeo entra con un fundido de cine desde negro (3 s).
+- 8/12/2026: el cliente **quitó el plasma**. Versión actual: licuado 2,6 s → arranca el tema → el licuado se deshace mientras el vídeo entra con un fundido de cine desde negro (4 s desde el 8/12/2026; antes 3 s).
 - El código del plasma sigue en el historial de git (commit "Efecto v3…") por si se quiere recuperar.
 
 **Siguiente:** que Dave revise esta versión en la vista previa (y el arranque de la música en su móvil).

@@ -12,6 +12,7 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 - Web publicada: **https://daveluxx.com** (GitHub Pages desde esa rama; la antigua dirección github.io/web-artista redirige aquí).
 - Dominio final: **daveluxx.com** (de Dave, en Hostinger; la web antigua de Hostinger ya está borrada).
 - Stack: HTML + CSS + JS sin dependencias ni compilación. Efecto en WebGL hecho a mano.
+- **La web está en `docs/`** (GitHub Pages publica solo esa carpeta). `plan.md`, `README.md` y `tools/` quedan fuera y no se ven en daveluxx.com (sí en GitHub: el repo es público). Todas las rutas de archivos de este plan son dentro de `docs/`.
 
 ## 2. Decisiones tomadas con el cliente
 
@@ -94,7 +95,7 @@ Pendiente:
 
 ## 7. Cómo probar el efecto (para Claude)
 
-- Servidor local: `python3 -m http.server 8765 --bind 127.0.0.1` desde la raíz del repositorio.
+- Servidor local: `python3 -m http.server 8765 --bind 127.0.0.1 --directory docs` desde la raíz del repositorio.
 - `tools/frames.js [d|m]`: Playwright con reloj virtual (sustituye `performance.now` y `requestAnimationFrame`) y YouTube simulado; captura fotogramas del efecto en `/tmp/dl-shots/` (opcional: tiempos en segundos separados por comas como 2.º argumento, p. ej. `node tools/frames.js d 1.35,1.9,2.5`). Luego `python3 tools/sheet.py d` monta una hoja de contacto.
 - `tools/pages.js`: capturas de Visuales/Contacto/404 en escritorio (ES) y móvil (FR).
 - Chromium necesita `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` para WebGL.

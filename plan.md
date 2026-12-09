@@ -10,7 +10,7 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 - Repositorio: `daveluxxstudio-design/web-artista` (público). Rama de trabajo: `claude/admiring-bardeen-ewuzyl`.
 - Web publicada: **https://daveluxx.com** (GitHub Pages desde esa rama; la antigua dirección github.io/web-artista redirige aquí).
-- Dominio final: **daveluxx.com** (de Dave, en Hostinger; tiene una web de Hostinger que se eliminará).
+- Dominio final: **daveluxx.com** (de Dave, en Hostinger; la web antigua de Hostinger ya está borrada).
 - Stack: HTML + CSS + JS sin dependencias ni compilación. Efecto en WebGL hecho a mano.
 
 ## 2. Decisiones tomadas con el cliente
@@ -86,7 +86,7 @@ Pendiente:
 - [x] **Publicada en https://daveluxx.com** (9/12/2026). GitHub Pages publica desde la rama `claude/admiring-bardeen-ewuzyl` (rama por defecto del repo) con `CNAME` = daveluxx.com; DNS check en verde y "Enforce HTTPS" marcado.
   - DNS en Hostinger (nameservers ns1/ns2.dns-parking.com): 4 registros A `@` → 185.199.108–111.153, CNAME `www` → daveluxxstudio-design.github.io. Se borraron el ALIAS `@` y el CNAME `www` de la web antigua (…cdn.hstgr.net).
   - **No tocar:** registros del correo (MX, TXT spf, _dmarc, hostingermail-*._domainkey, autodiscover, autoconfig) ni los de **backstage.daveluxx.com** (ALIAS `backstage`, CNAME `www.backstage`, A `ftp.backstage`), que es otra web del cliente en Hostinger.
-  - [ ] Dave: borrar la web antigua de daveluxx.com en Hostinger (solo esa, no backstage; no restablecer DNS) y comprobar después DNS y correo.
+  - [x] Web antigua de daveluxx.com (Creador de IA de Hostinger) borrada el 9/12/2026; todo sigue funcionando. Las demás tarjetas del Creador de IA eran pruebas (direcciones provisionales) y el cliente puede borrarlas. En Hostinger solo debe quedar **backstage.daveluxx.com** (PHP/HTML), que no se toca.
   - [ ] Probar con YouTube real en daveluxx.com (ordenador y móvil): efecto, arranque de la música, "Activar sonido".
   - [ ] (Opcional) Dar de alta la web en Google Search Console y enviar `sitemap.xml`.
 - Textos legales: el cliente decidió no ponerlos (9/12/2026).

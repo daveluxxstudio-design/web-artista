@@ -9,7 +9,7 @@ Web de artista de **Dave Luxx** (Artist · Music Producer · Sound Engineer). Mi
 Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 
 - Repositorio: `daveluxxstudio-design/web-artista` (público). Rama de trabajo: `claude/admiring-bardeen-ewuzyl`.
-- Vista previa (GitHub Pages, publicada desde esa rama): https://daveluxxstudio-design.github.io/web-artista/
+- Web publicada: **https://daveluxx.com** (GitHub Pages desde esa rama; la antigua dirección github.io/web-artista redirige aquí).
 - Dominio final: **daveluxx.com** (de Dave, en Hostinger; tiene una web de Hostinger que se eliminará).
 - Stack: HTML + CSS + JS sin dependencias ni compilación. Efecto en WebGL hecho a mano.
 
@@ -78,17 +78,17 @@ Pendiente:
 - [ ] Títulos reales (y año) de los dos teasers, si quiere algo más que "Teaser 1/2".
 - [x] Confirmado que ya no aparece un fotograma suelto a mitad del licuado (avisó el 9/12/2026; causa probable: el reproductor era visible bajo el lienzo y en móvil el vídeo arranca un instante en silencio; ahora `.player.is-open` se pone en `onReveal`). Si sigue: preguntar en qué dispositivo/navegador y qué se ve en ese fotograma.
 - [ ] Enlace de Part II cuando salga (y si quiere, fecha/hora de estreno).
-- [ ] Publicar en daveluxx.com (DNS en Hostinger) — en curso, ver sección 6.
+- [x] Publicada en daveluxx.com (9/12/2026) — ver sección 6.
 
 ## 6. Pendiente técnico / para la puesta en producción
 
 - [ ] Probar con YouTube real (en el entorno de Claude YouTube está bloqueado; se probó con un reproductor simulado). Comprobar el sonido al explotar en ordenador y móvil.
-- [~] Publicar en daveluxx.com (empezado 9/12/2026):
-  - [x] `CNAME` (`daveluxx.com`), `robots.txt` y `sitemap.xml` en la rama. GitHub Pages publica desde la rama `claude/admiring-bardeen-ewuzyl` (es la rama por defecto del repo). La API de Pages no es accesible desde el entorno de Claude.
-  - [ ] Dave, en Hostinger → DNS de daveluxx.com: borrar los registros A/AAAA/CNAME de la web antigua de `@` y `www`; añadir A `@` → 185.199.108.153 / .109.153 / .110.153 / .111.153 y CNAME `www` → daveluxxstudio-design.github.io. **No tocar MX ni TXT** (correo info@daveluxx.com).
-  - [ ] Dave, en GitHub → Settings → Pages: comprobar Custom domain = daveluxx.com (DNS check verde) y marcar "Enforce HTTPS".
-  - [ ] Borrar la web antigua de Hostinger **después** de que la nueva funcione, y comprobar luego que los DNS siguen igual y el correo funciona.
-  - Desde que se sube el `CNAME`, la vista previa de github.io redirige a daveluxx.com (mientras no cambien los DNS, se verá la web antigua).
+- [x] **Publicada en https://daveluxx.com** (9/12/2026). GitHub Pages publica desde la rama `claude/admiring-bardeen-ewuzyl` (rama por defecto del repo) con `CNAME` = daveluxx.com; DNS check en verde y "Enforce HTTPS" marcado.
+  - DNS en Hostinger (nameservers ns1/ns2.dns-parking.com): 4 registros A `@` → 185.199.108–111.153, CNAME `www` → daveluxxstudio-design.github.io. Se borraron el ALIAS `@` y el CNAME `www` de la web antigua (…cdn.hstgr.net).
+  - **No tocar:** registros del correo (MX, TXT spf, _dmarc, hostingermail-*._domainkey, autodiscover, autoconfig) ni los de **backstage.daveluxx.com** (ALIAS `backstage`, CNAME `www.backstage`, A `ftp.backstage`), que es otra web del cliente en Hostinger.
+  - [ ] Dave: borrar la web antigua de daveluxx.com en Hostinger (solo esa, no backstage; no restablecer DNS) y comprobar después DNS y correo.
+  - [ ] Probar con YouTube real en daveluxx.com (ordenador y móvil): efecto, arranque de la música, "Activar sonido".
+  - [ ] (Opcional) Dar de alta la web en Google Search Console y enviar `sitemap.xml`.
 - Textos legales: el cliente decidió no ponerlos (9/12/2026).
 - [ ] Conocido: si el foco está dentro del iframe de YouTube, ESC no llega a la página (la ✕ siempre funciona).
 

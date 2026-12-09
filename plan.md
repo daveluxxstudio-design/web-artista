@@ -31,7 +31,7 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 | Idiomas | Español y francés; se detecta el idioma del navegador (fr → FR, resto → ES). "Artist · Music Producer · Sound Engineer" se queda en inglés |
 | Visuales | Teasers y trabajos audiovisuales (YouTube). De momento incluye el videoclip de Part I (se puede quitar) |
 | Contacto | Email info@daveluxx.com (lo crea en Hostinger), Instagram, Facebook, formulario |
-| Redes | Spotify, Instagram, TikTok, YouTube (salen en Contacto). Qobuz no (al cliente le da igual). Facebook: no lo ha dado |
+| Redes | Spotify, Instagram, Facebook, TikTok, YouTube (salen en Contacto). Qobuz no (al cliente le da igual) |
 | Analytics | Google Analytics **G-4LB7SFST62**, con aviso de cookies (RGPD) que pide consentimiento antes de cargarlo |
 | Hosting | GitHub Pages + dominio daveluxx.com |
 | Móvil | Efecto en versión más ligera (OK del cliente) |
@@ -67,17 +67,16 @@ Historia del efecto de transición:
 Hecho el 9/12/2026 (en `assets/js/config.js`):
 - Email **info@daveluxx.com**.
 - Clave de **web3forms** puesta (`web3formsKey`); el formulario ya envía directamente a info@daveluxx.com. Al registrarla puso la página daveluxx.com/contact.
-- Perfiles: Spotify, Instagram, TikTok, YouTube. Qobuz no se pone. Facebook vacío.
+- Perfiles: Spotify, Instagram, Facebook, TikTok, YouTube. Qobuz no se pone.
+- Formulario probado por el cliente: funciona (9/12/2026).
 - Spotify de Part I en `tracks.I.listen` (Qobuz vacío → no sale).
 - Visuales: videoclip Part I + Teaser 1 (`E7kdaTAVVTw`) + Teaser 2 (`PztCrDT-lzA`). Títulos provisionales "Teaser 1/2", sin año.
 - Francés: "Bientôt" → **"Prochainement"**.
 - Logo: se queda el actual. Textos legales: **no** (decisión del cliente: no tiene CIF y es web de artista).
 
 Pendiente:
-- [ ] Probar el formulario en la vista previa (enviar un mensaje de prueba y comprobar que llega a info@daveluxx.com).
 - [ ] Títulos reales (y año) de los dos teasers, si quiere algo más que "Teaser 1/2".
-- [ ] Facebook (si lo quiere).
-- [ ] Opinión sobre el efecto actual (licuado → fundido de cine al vídeo) y el arranque de la música en su móvil.
+- [ ] Confirmar que ya no aparece un fotograma suelto a mitad del licuado (avisó el 9/12/2026; causa probable: el reproductor era visible bajo el lienzo y en móvil el vídeo arranca un instante en silencio; ahora `.player.is-open` se pone en `onReveal`). Si sigue: preguntar en qué dispositivo/navegador y qué se ve en ese fotograma.
 - [ ] Enlace de Part II cuando salga (y si quiere, fecha/hora de estreno).
 - [ ] Punto 11: publicar en daveluxx.com (DNS en Hostinger) — ver sección 6.
 

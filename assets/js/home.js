@@ -169,15 +169,17 @@
       effect = window.LiquidFX.run({
         canvas: fx, source: snap, dpr, origin, lite,
         // el vídeo arranca (desde el principio) justo cuando empieza a aparecer
-        onReveal: () => { startPlayback(); },
+        // (el reproductor sigue oculto hasta aquí: algunos navegadores de móvil pintan
+        //  el vídeo por encima del lienzo y se vería un fotograma en mitad del licuado)
+        onReveal: () => { if (isOpen) { playerEl.classList.add('is-open'); startPlayback(); } },
         onDone: () => {
           fx.style.display = 'none'; effect = null; busy = false;
           playerEl.classList.add('ui-in');
           closeBtn.focus({ preventScroll: true });
         }
       });
-      // El vídeo queda detrás del lienzo; la página real se oculta.
-      playerEl.classList.add('is-open'); isOpen = true;
+      // La página real se oculta tras el lienzo; el reproductor se muestra en onReveal.
+      isOpen = true;
       document.body.classList.add('is-away');
       setTimeout(() => { if (isOpen) playerEl.classList.add('ui-in'); }, (window.LiquidFX.timeline.end - 0.8) * 1000);
     } catch (err) {

@@ -18,7 +18,7 @@ window.SITE = {
   socials: {
     spotify:   'https://open.spotify.com/artist/2Z2d63JvxqFrLA74XohiTU',
     instagram: 'https://www.instagram.com/daveluxx/',
-    facebook:  '',
+    facebook:  'https://www.facebook.com/DaveLuxx/',
     tiktok:    'https://www.tiktok.com/@daveluxx',
     youtube:   'https://www.youtube.com/@daveluxx',
     qobuz:     ''

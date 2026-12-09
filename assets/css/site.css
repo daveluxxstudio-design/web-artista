@@ -69,6 +69,8 @@ html.is-leaving body{opacity:0}
 .part svg{width:.34em;height:.34em;fill:#f2f1ea;flex:none;opacity:.92;color:#f2f1ea;transition:transform .5s var(--ease)}
 .part .label{display:inline-block;transition:opacity .35s var(--ease),transform .5s var(--ease)}
 .part .soon{position:absolute;left:0;right:0;top:50%;transform:translateY(-10%);opacity:0;color:var(--muted);-webkit-text-stroke:0;font-size:max(9px,.3em);font-weight:500;letter-spacing:.22em;text-transform:uppercase;text-align:center;white-space:nowrap;pointer-events:none;transition:opacity .35s var(--ease),transform .5s var(--ease)}
+/* el último se alinea a la derecha para que un texto largo ("Prochainement") no se salga de la pantalla */
+.part:last-child .soon{left:auto;right:0;text-align:right}
 .part:not(.is-soon):hover,.part:not(.is-soon):focus-visible{color:var(--ink);border-color:#f2f1ea}
 .part:not(.is-soon):hover svg{transform:translateX(.12em)}
 .part.is-soon{cursor:default;border-bottom-color:#d7dfdb40}
@@ -228,7 +230,7 @@ body.is-returning .site-header{opacity:0}
   .type{padding:0}
   .type .rule{margin-bottom:20px}
   .part{font-size:clamp(17px,5.6cqw,32px)}
-  .part .soon{font-size:9px;letter-spacing:.16em}
+  .part .soon{font-size:9px;letter-spacing:.12em}
   .roles{margin-top:22px;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:9px}
   .signal{display:none}
   .art{justify-self:center;max-width:none;max-height:none;width:calc(100% - 18px)}

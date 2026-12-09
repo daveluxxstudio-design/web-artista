@@ -27,11 +27,11 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 | Al salir (ESC / ✕) | Fundido elegante a la portada |
 | Al terminar el vídeo | Vuelve sola a la portada |
 | Durante el vídeo | ✕ Cerrar + enlaces "Escuchar en Spotify / Qobuz" (pendientes) |
-| Menú | Solo **Visuales** y **Contacto** (páginas aparte) + selector **ES / FR**. Music y Studio eliminados |
+| Menú | Solo **VISUALS** y **CONTACT** (páginas aparte), **en inglés en los dos idiomas** (decidido 9/12/2026; también los títulos de esas páginas) + selector **ES / FR**. Music y Studio eliminados |
 | Idiomas | Español y francés; se detecta el idioma del navegador (fr → FR, resto → ES). "Artist · Music Producer · Sound Engineer" se queda en inglés |
 | Visuales | Teasers y trabajos audiovisuales (YouTube). De momento incluye el videoclip de Part I (se puede quitar) |
 | Contacto | Email info@daveluxx.com (lo crea en Hostinger), Instagram, Facebook, formulario |
-| Redes | Spotify, Instagram, YouTube, TikTok, Qobuz, Facebook |
+| Redes | Spotify, Instagram, TikTok, YouTube (salen en Contacto). Qobuz no (al cliente le da igual). Facebook: no lo ha dado |
 | Analytics | Google Analytics **G-4LB7SFST62**, con aviso de cookies (RGPD) que pide consentimiento antes de cargarlo |
 | Hosting | GitHub Pages + dominio daveluxx.com |
 | Móvil | Efecto en versión más ligera (OK del cliente) |
@@ -64,23 +64,29 @@ Historia del efecto de transición:
 
 ## 5. Pendiente del cliente
 
-- [x] Capturas del vídeo de plasma de referencia.
-- [ ] Dar su opinión sobre el efecto actual (licuado → fundido de cine al vídeo) y el arranque de la música.
-- [ ] Enlaces de Part I en Spotify y Qobuz (`tracks.I.listen`).
-- [ ] Perfiles: Spotify, Instagram, Facebook, TikTok, YouTube, Qobuz (`socials`).
-- [ ] Clave de **web3forms.com** para el formulario (`web3formsKey`), registrada con info@daveluxx.com. Sin clave, el formulario abre el programa de correo (mailto).
-- [ ] Enlaces de YouTube de sus teasers para Visuales.
+Hecho el 9/12/2026 (en `assets/js/config.js`):
+- Email **info@daveluxx.com**.
+- Clave de **web3forms** puesta (`web3formsKey`); el formulario ya envía directamente a info@daveluxx.com. Al registrarla puso la página daveluxx.com/contact.
+- Perfiles: Spotify, Instagram, TikTok, YouTube. Qobuz no se pone. Facebook vacío.
+- Spotify de Part I en `tracks.I.listen` (Qobuz vacío → no sale).
+- Visuales: videoclip Part I + Teaser 1 (`E7kdaTAVVTw`) + Teaser 2 (`PztCrDT-lzA`). Títulos provisionales "Teaser 1/2", sin año.
+- Francés: "Bientôt" → **"Prochainement"**.
+- Logo: se queda el actual. Textos legales: **no** (decisión del cliente: no tiene CIF y es web de artista).
+
+Pendiente:
+- [ ] Probar el formulario en la vista previa (enviar un mensaje de prueba y comprobar que llega a info@daveluxx.com).
+- [ ] Títulos reales (y año) de los dos teasers, si quiere algo más que "Teaser 1/2".
+- [ ] Facebook (si lo quiere).
+- [ ] Opinión sobre el efecto actual (licuado → fundido de cine al vídeo) y el arranque de la música en su móvil.
 - [ ] Enlace de Part II cuando salga (y si quiere, fecha/hora de estreno).
-- [ ] (Opcional) Logo en SVG/PNG transparente original; el actual se generó desde un PNG negro sobre blanco.
-- [ ] Revisar las traducciones al francés.
-- [ ] Decidir si el menú va traducido (actual: "Visuales/Contacto", "Visuels/Contact") o en inglés "VISUALS / CONTACT" como en su maqueta.
+- [ ] Punto 11: publicar en daveluxx.com (DNS en Hostinger) — ver sección 6.
 
 ## 6. Pendiente técnico / para la puesta en producción
 
 - [ ] Probar con YouTube real (en el entorno de Claude YouTube está bloqueado; se probó con un reproductor simulado). Comprobar el sonido al explotar en ordenador y móvil.
 - [ ] Al publicar en daveluxx.com: crear `CNAME` con `daveluxx.com` (se quitó para poder previsualizar en github.io), pasar a `main` o configurar Pages, configurar DNS en Hostinger (registros A de GitHub Pages 185.199.108–111.153 + CNAME `www` → daveluxxstudio-design.github.io), activar "Enforce HTTPS". No tocar los registros MX (correo).
 - [ ] `404.html` usa rutas absolutas `/assets/...`: funciona en daveluxx.com, no en la vista previa de github.io/web-artista.
-- [ ] Textos legales (aviso legal / política de privacidad) recomendables en España/Francia por el formulario y Analytics.
+- Textos legales: el cliente decidió no ponerlos (9/12/2026).
 - [ ] Conocido: si el foco está dentro del iframe de YouTube, ESC no llega a la página (la ✕ siempre funciona).
 
 ## 7. Cómo probar el efecto (para Claude)

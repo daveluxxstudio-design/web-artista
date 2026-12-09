@@ -12,15 +12,15 @@ window.SITE = {
   email: 'info@daveluxx.com',
 
   /* Formulario: clave de acceso de web3forms.com (gratis). Vacío = el formulario abre el programa de correo. */
-  web3formsKey: '',
+  web3formsKey: 'fe5a7e78-d9c4-464f-abd7-9e4c386a7d70',
 
   /* Redes y plataformas (perfil del artista) */
   socials: {
-    spotify:   '',
-    instagram: '',
+    spotify:   'https://open.spotify.com/artist/2Z2d63JvxqFrLA74XohiTU',
+    instagram: 'https://www.instagram.com/daveluxx/',
     facebook:  '',
-    tiktok:    '',
-    youtube:   '',
+    tiktok:    'https://www.tiktok.com/@daveluxx',
+    youtube:   'https://www.youtube.com/@daveluxx',
     qobuz:     ''
   },
 
@@ -32,13 +32,15 @@ window.SITE = {
    * listen: enlaces "Escuchar en …" que aparecen mientras se ve el videoclip.
    */
   tracks: {
-    I:   { youtube: 'FT1fv6r9qnA', releaseAt: '', listen: { Spotify: '', Qobuz: '' } },
+    I:   { youtube: 'FT1fv6r9qnA', releaseAt: '', listen: { Spotify: 'https://open.spotify.com/track/1q3smR29ZIkJgTtKOH427N', Qobuz: '' } },
     II:  { youtube: '',            releaseAt: '', listen: { Spotify: '', Qobuz: '' } },
     III: { youtube: '',            releaseAt: '', listen: { Spotify: '', Qobuz: '' } }
   },
 
   /* Visuals: trabajos audiovisuales (YouTube). El primero de la lista sale primero. */
   visuals: [
-    { youtube: 'FT1fv6r9qnA', title: 'Find Yourself — Part. I', year: '2026', kind: { es: 'Videoclip', fr: 'Clip' } }
+    { youtube: 'FT1fv6r9qnA', title: 'Find Yourself — Part. I', year: '2026', kind: { es: 'Videoclip', fr: 'Clip' } },
+    { youtube: 'E7kdaTAVVTw', title: 'Teaser 1', year: '', kind: 'Teaser' },
+    { youtube: 'PztCrDT-lzA', title: 'Teaser 2', year: '', kind: 'Teaser' }
   ]
 };

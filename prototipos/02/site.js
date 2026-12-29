@@ -28,7 +28,7 @@ $$('[data-clip]').forEach(v => { v.poster = src(v.dataset.clip, 'jpg'); v.src = 
 const play = v => { if (!calm) v.play().catch(() => {}) };
 $('#social').innerHTML = Object.entries(social).map(([n, u]) => `<li><a class="out" target="_blank" rel="noopener" href="${u}">${n}</a></li>`).join('');
 
-/* ── Idioma y opciones ── */
+/* ── Idioma ── */
 const store = { get(k) { try { return localStorage.getItem('dl02-' + k) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('dl02-' + k, v) } catch (e) {} } };
 let lang = store.get('lang') || ((navigator.language || '').startsWith('fr') ? 'fr' : 'es');
 function setLang(l) {
@@ -36,11 +36,6 @@ function setLang(l) {
   $$('[data-t]').forEach(e => e.textContent = T[l][e.dataset.t]);
   $$('[data-k]').forEach(e => e.textContent = videos[e.dataset.k].k[l]);
   $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
-}
-const opt = { bg: store.get('bg') || 'claro', fx: store.get('fx') || 'liquido' };
-function setOpt(k, v) {
-  opt[k] = v; store.set(k, v); document.body.dataset.bg = opt.bg;
-  $$('[data-set]').forEach(b => b.setAttribute('aria-pressed', opt[b.dataset.set] === b.dataset.v));
 }
 
 /* ── Vídeo que crece con el scroll + color de la cabecera ── */
@@ -183,7 +178,7 @@ function open(btn, ev) {
   document.body.classList.add('lock'); $('#lab').classList.add('away'); player.classList.remove('ui');
   const r = btn.getBoundingClientRect();
   if (calm) { show(); return ready() }
-  if (opt.fx === 'liquido' && LiquidFX.supported()) {
+  if (LiquidFX.supported()) {
     const lite = innerWidth < 760 || matchMedia('(hover:none)').matches, dpr = Math.min(devicePixelRatio || 1, lite ? 1.25 : 1.5);
     try {
       const snap = snapshot(dpr), bg = [18, 25, 27].map(n => n / 255);
@@ -192,7 +187,7 @@ function open(btn, ev) {
       return;
     } catch (e) { console.warn(e); fx.style.display = 'none' }
   }
-  // Crecer: la imagen pulsada se abre hasta llenar la pantalla y se funde con el vídeo
+  // Sin WebGL no hay líquido: la imagen pulsada se abre hasta llenar la pantalla y se funde con el vídeo
   const from = btn.dataset.from ? document.getElementById(btn.dataset.from) : btn, b = from.getBoundingClientRect(), m = from.querySelector('img,video');
   ghost = document.createElement('div'); ghost.className = 'ghost';
   const im = new Image(); im.className = 'cover'; im.src = m.poster || m.currentSrc; im.style.objectPosition = getComputedStyle(m).objectPosition; ghost.append(im); document.body.append(ghost);
@@ -217,10 +212,7 @@ addEventListener('keydown', e => {
 /* ── Formulario y panel ── */
 $('#form').addEventListener('submit', e => { e.preventDefault(); const ok = e.target.checkValidity(); $('#f-out').textContent = T[lang][ok ? 'ok' : 'need'] });
 $$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-$$('[data-set]').forEach(b => b.addEventListener('click', () => setOpt(b.dataset.set, b.dataset.v)));
-const labT = $('#lab-t'), lab = on => { labT.setAttribute('aria-expanded', on); $('#lab-b').hidden = !on };
-labT.addEventListener('click', () => lab(labT.getAttribute('aria-expanded') !== 'true'));
-$('#again').addEventListener('click', () => { scrollTo({ top: 0, behavior: 'instant' }); lab(false); playIntro() });
-setLang(lang); setOpt('bg', opt.bg); layout(); playIntro();
+$('#again').addEventListener('click', () => { scrollTo({ top: 0, behavior: 'instant' }); playIntro() });
+setLang(lang); layout(); playIntro();
 document.fonts.load('600 20px Archivo').finally(() => { measure(); layout() });
 }

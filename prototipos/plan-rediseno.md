@@ -18,7 +18,8 @@ como artifact privado.
 - Le interesan: imágenes que giran al entrar, imagen a toda pantalla, vídeo que crece al bajar, rejilla con mucho aire.
 - Find Yourself manda en la portada. Además: Visuals en la portada, Music y Contacto al final.
 - Vídeo en los momentos grandes y foto fija en el resto.
-- Comparar fondo claro y oscuro, y entrada al videoclip líquida o creciendo (botón "Opciones"). **Aún no ha elegido.**
+- **Elegido el 29/12/2026: fondo oscuro y entrada líquida al videoclip.** La 02 ya solo tiene eso (la imagen que crece queda
+  de reserva para navegadores sin WebGL).
 
 ## Medido en la referencia (pantalla de 1440 px)
 Márgenes y separación de 20 px; bloques grandes 20:11; parejas 10:11; transiciones de 0,4 a 0,6 s con curva
@@ -45,6 +46,8 @@ Carpeta privada "artgrid" en el Drive de Dave. Son todos, o casi todos, de **Par
 
 - **Bloqueo:** el conector de Drive solo baja archivos de menos de 10 MB y estos pesan entre 40 y 275 MB. Se le ha pedido
   a Dave que suba versiones ligeras a la misma carpeta: 8 a 10 s, 1280 x 720, H.264, unos 6000 kbps, sin audio.
+- Comprobado el 29/12/2026 a las 16:41 UTC: en la carpeta siguen solo los siete originales pesados; las ligeras no han llegado
+  (ni están en otra carpeta del Drive).
 - Al llegar: sustituir cada `<hueco>.mp4` y su `<hueco>.jpg` (primer fotograma). Actualizar los nombres en `scenes` (`02/site.js`)
   y repasar los repartos: Part III usa ahora `agua`, y Visuals usa `ojo`, `tele` y `proyector`.
 - **No subir los clips a este repositorio: es público.** Solo en el artifact privado.
@@ -54,7 +57,6 @@ Las escenas actuales de `02/media/clips` son provisionales, generadas con códig
 
 ## Pendiente de Dave
 - Versiones ligeras de los clips.
-- Fondo claro u oscuro; entrada líquida o creciendo.
 - Si se puede enseñar algo de Part II antes de su estreno.
 - Logo en SVG (el PNG actual mide 367 x 50 y se ve borroso en grande).
 - Probar la 02 en un móvil real: solo se ha probado con navegador automático (1440 x 810 y 390 x 844).

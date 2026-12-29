@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Dave Luxx prueba 02</title>
-<meta name="claude:search" content="Segundo prototipo de rediseño para la web de un artista musical. Título gigante cuyas letras cambian de ancho con el cursor, siete escenas en franjas que se abren, numerales enormes para cada lanzamiento, vídeos y contacto sobre naranja. Incluye controles para comparar fondo y transición.">
+<meta name="claude:search" content="Segundo prototipo de rediseño para la web de un artista musical. Título gigante cuyas letras cambian de ancho con el cursor, siete escenas en franjas que se abren, numerales enormes para cada lanzamiento, vídeos y contacto sobre naranja. Fondo oscuro y transición líquida.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="site.css">
 </head>
-<body data-bg="claro">
+<body>
 <div class="intro" id="intro" aria-hidden="true"></div>
 
 <header class="top" id="top">
@@ -76,12 +76,7 @@
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <aside class="lab" id="lab" aria-label="Controles de la prueba">
-  <button type="button" id="lab-t" aria-expanded="false" aria-controls="lab-b">Prueba 02</button>
-  <div id="lab-b" hidden>
-    <p>Fondo</p><div role="group" aria-label="Fondo"><button type="button" data-set="bg" data-v="claro">Claro</button><button type="button" data-set="bg" data-v="oscuro">Oscuro</button></div>
-    <p>Entrada al vídeo</p><div role="group" aria-label="Entrada al vídeo"><button type="button" data-set="fx" data-v="liquido">Líquido</button><button type="button" data-set="fx" data-v="crecer">Crecer</button></div>
-    <button type="button" id="again">Repetir la entrada</button>
-  </div>
+  <button type="button" id="again">Repetir la entrada</button>
 </aside>
 <script src="liquid.js"></script>
 <script src="site.js"></script>

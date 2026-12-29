@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Dave Luxx prueba 01</title>
+<meta name="claude:search" content="Prototipo de rediseño para la web de un artista musical. Imágenes que orbitan y se abren a pantalla completa, un vídeo que crece al bajar, lanzamientos, vídeos y contacto. Incluye controles para comparar fondo claro u oscuro y dos transiciones al videoclip.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="site.css">
+</head>
+<body data-bg="claro">
+
+<div class="intro" id="intro" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="logo" href="#inicio" aria-label="Dave Luxx"><img src="media/logo.png" width="367" height="50" alt="Dave Luxx"></a>
+  <nav aria-label="Principal"><a href="#music">Music</a><a href="#visuals">Visuals</a><a href="#contact">Contact</a></nav>
+  <div class="lang" role="group" aria-label="Idioma / Langue"><button type="button" id="l-es" data-lang="es">ES</button><button type="button" id="l-fr" data-lang="fr">FR</button></div>
+</header>
+
+<main>
+<div class="open" id="open">
+  <section class="hero" id="inicio" data-dark>
+    <img class="cover" id="luna" data-s src="media/luna.jpg" alt="Silueta alzando las manos hacia la luna creciente al anochecer" fetchpriority="high">
+    <div class="veil"></div>
+    <h1 aria-label="Find Yourself"><span data-s>Find</span><span data-s>Yourself</span></h1>
+    <div class="parts">
+      <button type="button" class="part" data-play="0" data-from="clip"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg><span data-s>Part I</span></button>
+      <span class="part soon"><span data-s>Part II</span><small data-s data-t="soon">Próximamente</small></span>
+      <span class="part soon"><span data-s>Part III</span><small data-s data-t="soon">Próximamente</small></span>
+    </div>
+  </section>
+  <button type="button" class="clip" id="clip" data-play="0">
+    <video class="cover" data-s src="media/mar.mp4" poster="media/mar.jpg" muted loop playsinline preload="auto"></video>
+    <span class="cliptext"><span data-s data-t="watch">Ver Part I</span></span>
+  </button>
+</div>
+
+<section class="band" id="music">
+  <h2>Music</h2>
+  <div class="music">
+    <article class="one">
+      <button type="button" class="pic" data-play="0"><img class="cover" data-s src="media/luna.jpg" alt=""><span class="go" data-t="watch">Ver Part I</span></button>
+      <h3>Find Yourself, Part I</h3>
+      <p><a class="out" target="_blank" rel="noopener" href="https://open.spotify.com/track/1q3smR29ZIkJgTtKOH427N"><span data-t="spotify">Escuchar en Spotify</span></a></p>
+    </article>
+    <article><div class="pic"><img class="cover" data-s src="media/dunas.jpg" alt=""></div><h3>Part II</h3><p data-t="soon">Próximamente</p></article>
+    <article><div class="pic"><img class="cover" data-s src="media/eclipse.jpg" alt=""></div><h3>Part III</h3><p data-t="soon">Próximamente</p></article>
+  </div>
+</section>
+
+<section class="band" id="visuals">
+  <h2>Visuals</h2>
+  <div class="vis" id="vis"></div>
+</section>
+
+<section class="band" id="contact">
+  <h2>Contact</h2>
+  <div class="contact">
+    <div>
+      <p class="lead" data-t="lead">Colaboraciones, producción, prensa o cualquier otra cosa: escríbeme.</p>
+      <p class="mail"><a href="mailto:info@daveluxx.com">info@daveluxx.com</a></p>
+      <ul class="social" id="social"></ul>
+    </div>
+    <form id="form" novalidate>
+      <label for="f-name" data-t="name">Nombre</label><input id="f-name" autocomplete="name" required>
+      <label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email" required>
+      <label for="f-msg" data-t="msg">Mensaje</label><textarea id="f-msg" rows="4" required></textarea>
+      <button type="submit" class="send" data-t="send">Enviar</button>
+      <p id="f-out" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer data-dark>
+  <img class="cover" src="media/dunas.jpg" alt="" loading="lazy">
+  <img class="big" src="media/logo.png" alt="Dave Luxx">
+  <p><span>Artist, Music Producer, Sound Engineer</span><a href="#inicio" data-t="up">Volver arriba</a></p>
+</footer>
+
+<div class="player" id="player" role="dialog" aria-modal="true" aria-label="Vídeo" hidden>
+  <video class="cover" id="pv" src="media/tinta.mp4" poster="media/tinta.jpg" muted loop playsinline preload="metadata"></video>
+  <div class="ptop"><p id="pt"></p><button type="button" id="px" data-t="close">Cerrar</button></div>
+  <div class="pbot"><p data-t="mock">Vídeo de prueba. En la web real aquí empieza tu vídeo de YouTube con sonido.</p><p><a class="out" id="py" target="_blank" rel="noopener" href="#"><span data-t="yt">Ver el real en YouTube</span></a></p></div>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<aside class="lab" id="lab" aria-label="Controles de la prueba">
+  <button type="button" id="lab-t" aria-expanded="true" aria-controls="lab-b">Prueba 01</button>
+  <div id="lab-b">
+    <p>Fondo</p><div role="group" aria-label="Fondo"><button type="button" data-set="bg" data-v="claro">Claro</button><button type="button" data-set="bg" data-v="oscuro">Oscuro</button></div>
+    <p>Entrada al vídeo</p><div role="group" aria-label="Entrada al vídeo"><button type="button" data-set="fx" data-v="liquido">Líquido</button><button type="button" data-set="fx" data-v="crecer">Crecer</button></div>
+    <button type="button" id="again">Repetir la entrada</button>
+  </div>
+</aside>
+
+<script src="liquid.js"></script>
+<script src="site.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

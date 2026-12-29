@@ -14,6 +14,12 @@ Portada centrada en el lanzamiento **Find Yourself** en tres partes.
 - Stack: HTML + CSS + JS sin dependencias ni compilación. Efecto en WebGL hecho a mano.
 - **La web está en `docs/`** (GitHub Pages publica solo esa carpeta). `plan.md`, `README.md` y `tools/` quedan fuera y no se ven en daveluxx.com (sí en GitHub: el repo es público). Todas las rutas de archivos de este plan son dentro de `docs/`.
 
+## ⚠ Regla de trabajo (desde el 9/12/2026)
+
+La rama `claude/admiring-bardeen-ewuzyl` es **producción**: GitHub Pages publica su carpeta `docs/` en https://daveluxx.com y cada push sale en directo en 1–2 min.
+- Arreglos pequeños de la web actual: en esta rama.
+- **Pruebas o rediseños: nunca en esta rama.** Hacerlos en otra rama (p. ej. `claude/rediseno-…`) y enseñarlos con capturas o como artifact privado. Solo cuando Dave los apruebe, se pasan a esta rama.
+
 ## 2. Decisiones tomadas con el cliente
 
 | Tema | Decisión |
